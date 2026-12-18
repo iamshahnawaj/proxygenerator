@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DashPilot | Administrator</title><style>
+:root{--bg:#f1f5f9;--paper:#fff;--ink:#14243b;--muted:#65758a;--line:#dce5ef;--blue:#2563eb;--nav:#0b1c36;--teal:#087e77;--red:#b42318;--shadow:0 6px 22px #1631530b;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}button,input,select,textarea{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}[hidden]{display:none!important}.login-shell{min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 45% 0,#124b69,#0a1b34 63%);padding:20px}.login-card{width:min(440px,100%);background:var(--paper);padding:34px;border-radius:20px;box-shadow:0 15px 60px #0003}.brand{display:flex;align-items:center;gap:12px;line-height:1.3}.brand-mark{height:44px;width:44px;flex:none;background:linear-gradient(145deg,#347af6,#10b5a5);color:white;border-radius:13px;display:grid;place-items:center;font-weight:800;letter-spacing:-1px;font-size:16px}.brand b{display:block;font-size:19px;letter-spacing:-.03em}.brand small{display:block;color:var(--muted);font-size:12px}.login-card h1{font-size:27px;letter-spacing:-.04em;margin:30px 0 5px}.login-card p{margin:0 0 22px;color:var(--muted)}.login-card .message{margin:10px 0}.shell{min-height:100vh;display:grid;grid-template-columns:234px minmax(0,1fr)}.sidebar{background:var(--nav);color:#deebff;padding:25px 17px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}.sidebar .brand{padding:0 4px 25px;border-bottom:1px solid #213550}.sidebar .brand small{color:#99adc7}.nav-label{font-size:10px;letter-spacing:.1em;color:#8da2c1;font-weight:700;margin:24px 12px 10px}.nav{display:flex;align-items:center;gap:12px;background:none;border:0;color:#c6d6ea;border-radius:9px;width:100%;text-align:left;padding:12px;font-weight:550;margin:3px 0;text-decoration:none}.nav:hover{background:#172f50;text-decoration:none}.nav.active{color:#fff;background:#214d90}.nav-icon{font-size:18px;line-height:1;width:22px;text-align:center;color:#95c5ff}.sidebar-foot{margin-top:auto;border-top:1px solid #213550;padding-top:10px}main{max-width:1300px;width:100%;margin:0 auto;padding:27px 30px 18px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.topbar h1{font-size:27px;margin:2px 0;letter-spacing:-.04em}.crumb{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.1em}.top-actions{display:flex;align-items:center;gap:10px}.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;border-radius:16px;background:linear-gradient(120deg,#10294e,#135b77);padding:26px 28px;color:#fff;margin-bottom:19px;box-shadow:var(--shadow)}.hero h2{margin:9px 0 4px;font-size:27px;letter-spacing:-.04em}.hero p{color:#ccdfed;margin:0}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.13em;color:#92e5df}.hero-button{font-size:13px;white-space:nowrap;color:#fff;border:1px solid #ffffff60;background:#fff1;border-radius:9px;padding:10px 14px;font-weight:650}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.metric,.card{background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}.metric{padding:17px;min-width:0}.metric-head{display:flex;align-items:center;gap:7px;justify-content:space-between;font-size:12px;font-weight:650;color:var(--muted)}.metric-icon{background:#eaf2fe;color:var(--blue);border-radius:9px;width:31px;height:31px;display:grid;place-items:center;font-size:18px;flex:none}.metric-value{font-size:25px;font-weight:750;letter-spacing:-.045em;margin:9px 0 2px;overflow-wrap:anywhere}.metric small,.subtle,small{font-size:12px;color:var(--muted)}.columns{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.card{padding:22px;margin-bottom:16px}.card-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}.card h2{margin:0 0 4px;font-size:18px;font-weight:750;letter-spacing:-.025em}.card p{color:var(--muted);margin:0}.status-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}.status-line:last-child{border:0;padding-bottom:0}.status-line small{display:block;margin-top:2px}.status{display:inline-flex;align-items:center;gap:6px;border-radius:99px;color:#087e77;background:#e5f6f2;padding:5px 9px;font-size:11px;font-weight:700;white-space:nowrap}.status i{height:7px;width:7px;background:currentColor;border-radius:50%;display:inline-block}.status.muted{color:#64748b;background:#eef2f6}.status.warn{color:#b45309;background:#fff3dc}.quick{display:flex;justify-content:space-between;width:100%;padding:11px 12px;margin:8px 0;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:9px;text-align:left;font-weight:600}.quick:hover,.outline:hover{background:#f3f7fc}.quick span{color:var(--muted);font-size:18px}.primary,.outline,.danger{border-radius:9px;padding:10px 15px;font-weight:650;font-size:13px;white-space:nowrap}.primary{background:#2264de;color:#fff;border:1px solid #2264de}.primary:hover{background:#174eaf}.outline{background:var(--paper);border:1px solid var(--line);color:var(--ink)}.danger{background:#fff1ef;color:var(--red);border:1px solid #f5c2bc}.danger:hover{background:#ffe5e2}.wide{width:100%}.button-row,.presets{display:flex;gap:9px;flex-wrap:wrap;margin:13px 0}.filters{display:grid;grid-template-columns:1fr 220px;gap:12px;margin-bottom:16px}label{display:block;margin:0 0 6px;font-size:12px;font-weight:650;color:var(--muted)}input:not([type=checkbox]),select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#f9fbfd;color:var(--ink);outline:none}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #83b3ff;outline-offset:2px}form>input,form>textarea{margin-bottom:13px}form>.primary{margin-top:8px}form .switch-row+button{margin-top:15px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;text-align:left;min-width:720px}th{background:#f4f7fb;color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.035em}th,td{padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:middle}td:last-child,th:last-child{text-align:right}tbody tr:last-child td{border-bottom:none}.user{display:flex;align-items:center;gap:9px;min-width:140px}.avatar{width:34px;height:34px;border-radius:10px;background:#e9f1fd;color:var(--blue);display:grid;place-items:center;font-size:12px;font-weight:750;flex:none}.user b,.user small{display:block}.empty{text-align:center!important;padding:35px!important;color:var(--muted)}.switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);margin:0;cursor:pointer}.switch-row b{color:var(--ink);font-size:14px}.switch-row small{font-weight:400;display:block;margin-top:3px}.switch{appearance:none;flex:none;width:42px;height:24px;border-radius:20px;background:#c5cfdb;position:relative;cursor:pointer;margin:0;transition:.15s}.switch:after{content:"";width:18px;height:18px;border-radius:50%;position:absolute;top:3px;left:3px;background:white;box-shadow:0 1px 3px #0003;transition:.15s}.switch:checked{background:var(--blue)}.switch:checked:after{transform:translateX(18px)}.message{margin:9px 0 0!important;font-size:12px;min-height:16px;color:var(--teal)!important}.message.error{color:var(--red)!important}.warning,.notice{padding:12px 14px;background:#fff6e6;color:#955611;border-left:3px solid #e8ac57;border-radius:8px;margin-bottom:15px;font-size:13px}.notice.ok{background:#e5f6f2;color:var(--teal);border-color:var(--teal)}.announcement-preview{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef8f8;border-left:3px solid #0da99b;border-radius:8px;padding:15px;color:#28585b;min-height:50px}.counter{text-align:right;color:var(--muted);font-size:12px;margin:-7px 0 12px}.narrow{max-width:780px}.subtle{margin-top:12px!important}footer{text-align:center;font-size:11px;color:var(--muted);margin:22px 0 3px}.page{min-width:0}
+@media(max-width:1100px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}}@media(max-width:760px){.shell{display:block}.sidebar{height:auto;position:static;padding:13px 15px}.sidebar .brand{padding:0 0 12px}.nav-label{display:none}.sidebar nav{display:flex;gap:4px;overflow:auto}.nav{width:auto;white-space:nowrap;padding:9px}.sidebar-foot{display:flex;margin-top:6px;justify-content:space-between;padding-top:4px}.nav-icon{display:none}main{padding:18px 13px}.hero{padding:19px;flex-direction:column;align-items:flex-start}.hero h2{font-size:23px}.topbar{align-items:flex-start}.topbar h1{font-size:23px}.top-actions{gap:5px;flex-wrap:wrap;justify-content:flex-end}.card{padding:17px}.filters{grid-template-columns:1fr}.metric{padding:12px}.metric-value{font-size:21px}.card-heading{flex-wrap:wrap}}
+
+</style>
+</head>
+<body>
+<div id="login" class="login-shell">
+  <div class="login-card">
+    <div class="brand"><div class="brand-mark"><span>DP</span></div><div><b>DashPilot</b><small>Administration</small></div></div>
+    <h1>Owner sign in</h1><p>Sign in with the owner email and password you created in Supabase Authentication.</p>
+    <form id="login-form"><label for="admin-email">Owner email</label><input id="admin-email" type="email" autocomplete="username" required><label for="admin-password">Admin password</label><input id="admin-password" type="password" autocomplete="current-password" required><button class="primary wide" type="submit" id="login-button">Sign in</button></form>
+    <p id="login-message" class="message" role="status"></p>
+    <a href="index.html">Return to Proxy Generator</a>
+  </div>
+</div>
+<div id="app" class="shell" hidden>
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark"><span>DP</span></div><div><b>DashPilot</b><small>Administrator</small></div></div>
+    <div class="nav-label">Workspace</div>
+    <nav aria-label="Administration">
+      <button data-page="overview" class="nav active"><span class="nav-icon">▦</span>Overview</button>
+      <button data-page="sessions" class="nav"><span class="nav-icon">◎</span>Live sessions</button>
+      <button data-page="settings" class="nav"><span class="nav-icon">⚙</span>Tool settings</button>
+      <button data-page="access" class="nav"><span class="nav-icon">◇</span>Access control</button>
+      <button data-page="announcement" class="nav"><span class="nav-icon">◌</span>Announcements</button>
+    </nav>
+    <div class="sidebar-foot"><a class="nav" href="index.html" target="_blank" rel="noopener"><span class="nav-icon">↗</span>Open generator</a><button class="nav" id="logout"><span class="nav-icon">↪</span>Sign out</button></div>
+  </aside>
+  <main>
+    <header class="topbar"><div><div class="crumb">ADMINISTRATION / <span id="crumb">OVERVIEW</span></div><h1 id="page-title">Overview</h1></div><div class="top-actions"><span id="connection" class="status muted"><i></i> Connecting</span><button class="outline" id="refresh">Refresh</button></div></header>
+    <div class="notice" id="global-message" role="status" hidden></div><div class="notice" id="setup-notice" hidden>Generator access is not initialized. <button class="outline" data-jump="access">Initialize access</button></div>
+    <section class="page" id="page-overview">
+      <div class="hero"><div><span class="eyebrow">GENERATOR CONTROL</span><h2>Your operations, in one place.</h2><p>Manage the connected generator, access settings, and active team sessions.</p></div><a class="hero-button" href="index.html" target="_blank" rel="noopener">Open generator ↗</a></div>
+      <div class="metrics">
+        <div class="metric"><div class="metric-head">Live sessions<span class="metric-icon">◎</span></div><div class="metric-value" id="m-live">—</div><small>Active in the last 30 seconds</small></div>
+        <div class="metric"><div class="metric-head">Generator status<span class="metric-icon">◐</span></div><div class="metric-value" id="m-status">—</div><small id="m-status-note">Waiting for server</small></div>
+        <div class="metric"><div class="metric-head">Auto-lock<span class="metric-icon">◷</span></div><div class="metric-value" id="m-lock">—</div><small>From session sign-in</small></div>
+        <div class="metric"><div class="metric-head">Features enabled<span class="metric-icon">▦</span></div><div class="metric-value" id="m-features">—</div><small>Available to team members</small></div>
+      </div>
+      <div class="columns">
+        <article class="card"><div class="card-heading"><div><h2>Service status</h2><p>Current shared configuration in Supabase.</p></div></div><div class="status-line"><div><b>Server connection</b><small>Configuration and sessions</small></div><span class="status muted" id="server-status"><i></i> Waiting</span></div><div class="status-line"><div><b>Team access</b><small>Maintenance mode</small></div><span id="team-status" class="status muted"><i></i> Unknown</span></div><div class="status-line"><div><b>Last settings update</b><small>Persistent in the database</small></div><span class="subtle" id="updated">—</span></div></article>
+        <article class="card"><div class="card-heading"><div><h2>Quick actions</h2><p>Manage the most frequently used controls.</p></div></div><button class="quick" data-jump="sessions">Manage live sessions <span>›</span></button><button class="quick" data-jump="settings">Manage feature permissions <span>›</span></button><button class="quick" data-jump="access">Change team access code <span>›</span></button><button class="quick" data-jump="announcement">Publish an announcement <span>›</span></button></article>
+      </div>
+      <article class="card"><div class="card-heading"><div><h2>Current announcement</h2><p>Message displayed in the generator.</p></div><button class="outline" data-jump="announcement">Edit message</button></div><div class="announcement-preview" id="current-note">No active announcement.</div></article>
+    </section>
+    <section class="page" id="page-sessions" hidden>
+      <article class="card"><div class="card-heading"><div><h2>Team sessions</h2><p>Users report their name, employee ID and working shift at sign-in.</p></div><button class="danger" id="revoke-all">Sign out all users</button></div>
+        <div class="filters"><div><label for="search">Search users</label><input type="search" id="search" placeholder="Name or employee ID"></div><div><label for="shift-filter">Working shift</label><select id="shift-filter"><option value="">All shifts</option><option>Day Shift</option><option>Night Shift</option><option>General Shift</option></select></div></div>
+        <div class="table-wrap"><table><thead><tr><th>User</th><th>Shift</th><th>Signed in</th><th>Last seen</th><th>Status</th><th>Action</th></tr></thead><tbody id="session-table"></tbody></table></div><p class="subtle" id="session-summary">Waiting for server.</p>
+      </article>
+    </section>
+    <section class="page" id="page-settings" hidden>
+      <div class="columns">
+        <article class="card"><div class="card-heading"><div><h2>Auto-lock timer</h2><p>Set the maximum session duration from sign-in.</p></div></div><form id="timer-form"><label for="lock-min">Minutes (5–1440)</label><input type="number" id="lock-min" min="5" max="1440" required><div class="presets"><button type="button" class="outline" data-min="60">1 hour</button><button type="button" class="outline" data-min="240">4 hours</button><button type="button" class="outline" data-min="480">8 hours</button></div><button class="primary" type="submit">Save timer</button><p class="message" id="timer-msg" role="status"></p></form></article>
+        <article class="card"><div class="card-heading"><div><h2>Maintenance mode</h2><p>Pause the generator and revoke existing team sessions.</p></div></div><form id="maint-form"><label class="switch-row"><span><b>Enable maintenance mode</b><small>Blocks new logins until disabled.</small></span><input type="checkbox" id="maintenance" class="switch"></label><button class="primary" type="submit">Save maintenance setting</button><p class="message" id="maint-msg" role="status"></p></form></article>
+      </div>
+      <article class="card"><div class="card-heading"><div><h2>Feature permissions</h2><p>Control which actions are shown in the generator.</p></div></div><form id="features-form"><label class="switch-row"><span><b>Add proxy</b><small>Allow adding custom providers through the interface.</small></span><input type="checkbox" class="switch" id="f-add"></label><label class="switch-row"><span><b>Saved Proxies page</b><small>Allow access to locally saved proxy lists.</small></span><input type="checkbox" class="switch" id="f-saved"></label><label class="switch-row"><span><b>Download button</b><small>Allow saving generated output to a text file.</small></span><input type="checkbox" class="switch" id="f-dl"></label><label class="switch-row"><span><b>Profile editing</b><small>Allow changes to browser-local profile details.</small></span><input type="checkbox" class="switch" id="f-pedit"></label><button class="primary" type="submit">Save feature permissions</button><p class="message" id="features-msg" role="status"></p></form></article>
+    </section>
+    <section class="page" id="page-access" hidden>
+<article class="card narrow" id="initialize-card" hidden><div class="card-heading"><div><h2>Initialize existing access code</h2><p>One-time setup: verify your original generator access code and activate access for connected users.</p></div></div><form id="initialize-form"><label for="initialize-code">Your existing generator access code</label><input id="initialize-code" type="password" autocomplete="off" maxlength="256" required><button type="submit" class="primary">Initialize generator</button><p id="initialize-msg" class="message" role="status"></p></form></article>
+      <article class="card narrow" id="rotate-card"><div class="card-heading"><div><h2>Change generator access code</h2><p>Keep the generator access code separate from your administrator password.</p></div></div><div class="warning">The current access code is required to decrypt and securely re-encrypt the existing provider vault. Changing it signs out all team sessions.</div><form id="code-form"><label for="current-code">Current generator access code</label><input type="password" id="current-code" autocomplete="off" required><label for="new-code">New generator access code (12+ characters)</label><input type="password" id="new-code" minlength="12" maxlength="256" autocomplete="new-password" required><label for="confirm-code">Confirm new code</label><input type="password" id="confirm-code" minlength="12" autocomplete="new-password" required><button type="submit" class="primary">Change access code</button><p class="message" id="code-msg" role="status"></p></form></article>
+    </section>
+    <section class="page" id="page-announcement" hidden>
+      <article class="card narrow"><div class="card-heading"><div><h2>Announcement editor</h2><p>Connected users will receive your message on the next sync.</p></div></div><form id="note-form"><label for="note">Announcement text</label><textarea id="note" maxlength="300" rows="5" placeholder="Write an update for the team…"></textarea><div class="counter" id="note-count">0 / 300</div><label>Preview</label><div class="announcement-preview" id="note-preview">No announcement.</div><div class="button-row"><button type="submit" class="primary">Publish message</button><button type="button" class="outline" id="clear-note">Clear message</button></div><p class="message" id="note-msg" role="status"></p></form></article>
+    </section>
+    <footer>DashPilot • Generator administration</footer>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let config=null,sessions=[],authenticated=false,loading=false,busy=false,poll=null,revision=0;
+const dirty={timer:false,maint:false,features:false,note:false};
+const pages={overview:'Overview',sessions:'Live sessions',settings:'Tool settings',access:'Access control',announcement:'Announcements'};
+// CONNECTION SETTINGS — edit these two values identically in BOTH HTML files.
+// Use your Supabase Project URL and PUBLISHABLE key (legacy anon key also works).
+// NEVER use a secret key, service_role key, database password, or admin password here.
+const SUPABASE_URL='https://tucexzjofjmxiybhkcqk.supabase.co';
+const SUPABASE_PUBLIC_KEY='sb_publishable_x6ZsZkgGzEXhYNuWeFcfOQ_N9g8loMQ';
+function configuredConnection(){
+ try{const u=new URL(SUPABASE_URL);if(u.protocol!=='https:'||u.hostname.includes('your_project_ref')||SUPABASE_URL.includes('YOUR_PROJECT_REF'))return false;
+ if(SUPABASE_PUBLIC_KEY.startsWith('sb_publishable_'))return true;
+ const part=SUPABASE_PUBLIC_KEY.split('.')[1];if(!part)return false;return JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/'))).role==='anon';
+ }catch{return false}
+}
+const bytes64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const to64=b=>btoa(Array.from(new Uint8Array(b),x=>String.fromCharCode(x)).join(''));
+async function vaultKey(code,salt){const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function decryptVault(vault,code){const key=await vaultKey(code,bytes64(vault.s));const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes64(vault.i)},key,bytes64(vault.d));const obj=JSON.parse(new TextDecoder().decode(plain));if(!obj||typeof obj!=='object'||Array.isArray(obj))throw Error('Invalid vault');return obj}
+async function encryptVault(obj,code){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await vaultKey(code,salt);
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));return {s:to64(salt),i:to64(iv),d:to64(ct)}}
+let sb=null;
+function client(){
+ if(!configuredConnection())throw Object.assign(Error('Setup required: add your Supabase URL and publishable key to this HTML file.'),{status:400});
+ if(!window.supabase)throw Error('Supabase library could not load. Check your internet connection.');
+ if(!sb)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
+ return sb
+}
+async function rpc(name,args={}){
+ const {data,error}=await client().rpc(name,args);
+ if(error){const status=error.code==='42501'?403:error.code==='PGRST301'?401:400;throw Object.assign(Error(status===403?'Owner access required. Check that the account UUID matches the SQL setup.':error.message||'Database request failed.'),{status})}
+ if(data&&data.error)throw Object.assign(Error(data.error),{status:data.status||400});return data
+}
+async function api(url,body){
+ switch(url){
+ case '/api/admin/login':{
+  const {error}=await client().auth.signInWithPassword({email:body.email,password:body.password});if(error)throw Object.assign(Error('Could not sign in: '+error.message),{status:401});
+  try{return await rpc('dp_admin_dashboard')}catch(e){await client().auth.signOut({scope:'local'});throw e}}
+ case '/api/admin/logout':{const {error}=await client().auth.signOut({scope:'local'});if(error)throw Error(error.message);return {ok:true}}
+ case '/api/admin/dashboard':return rpc('dp_admin_dashboard');
+ case '/api/admin/config':return rpc('dp_admin_config',{p_patch:body});
+ case '/api/admin/revoke':return rpc('dp_admin_revoke',{p_all:body.all===true,p_id:body.id||null});
+ case '/api/admin/initialize':{const data=await rpc('dp_admin_vault');try{await decryptVault(data.vault,body.code)}catch{throw Object.assign(Error('The existing access code does not decrypt the original vault.'),{status:400})}
+  return rpc('dp_admin_initialize',{p_code:body.code})}
+ case '/api/admin/access-code':{
+  const data=await rpc('dp_admin_vault');let credentials;try{credentials=await decryptVault(data.vault,body.current)}catch{throw Object.assign(Error('The current generator access code is incorrect.'),{status:400})}
+  const vault=await encryptVault(credentials,body.next);return rpc('dp_admin_rotate',{p_current:body.current,p_next:body.next,p_vault:vault,p_ver:data.ver})}
+ default:throw Error('Unknown admin action')
+ }
+}
+function msg(id,text,error=false){const el=$(id);el.textContent=text;el.classList.toggle('error',error)}
+function badge(el,label,state=''){el.className='status'+(state?' '+state:'');el.replaceChildren(document.createElement('i'),document.createTextNode(' '+label))}
+function status(connected){badge($('connection'),connected?'Connected':'Disconnected',connected?'':'warn');badge($('server-status'),connected?'Connected':'Unavailable',connected?'':'warn')}
+function toast(text,isError=false){const el=$('global-message');el.textContent=text;el.className='notice'+(isError?'':' ok');el.hidden=!text}
+function showPage(page){if(!pages[page])return;for(const p of Object.keys(pages))$('page-'+p).hidden=p!==page;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('page-title').textContent=pages[page];$('crumb').textContent=pages[page].toUpperCase();window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('[data-page],[data-jump]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page||b.dataset.jump)));
+const fmt=t=>new Date(t).toLocaleString(),duration=m=>m%60===0?(m/60)+'h':m+'m';
+function renderNote(){const value=$('note').value;$('note-count').textContent=value.length+' / 300';$('note-preview').textContent=value.trim()||'No announcement.'}
+function renderSessions(){
+ const q=$('search').value.trim().toLowerCase(),shift=$('shift-filter').value,tbody=$('session-table');
+ const list=sessions.filter(s=>(!q||(s.name+' '+s.employeeId).toLowerCase().includes(q))&&(!shift||s.shift===shift));tbody.replaceChildren();
+ const td=(tr,value)=>{const cell=document.createElement('td');cell.textContent=value;tr.append(cell);return cell};
+ for(const s of list){
+  const row=document.createElement('tr'),c=td(row,''),user=document.createElement('div'),av=document.createElement('span'),info=document.createElement('span'),name=document.createElement('b'),id=document.createElement('small');
+  user.className='user';av.className='avatar';av.textContent=s.name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();name.textContent=s.name;id.textContent=s.employeeId||'No ID';info.append(name,id);user.append(av,info);c.append(user);
+  td(row,s.shift);td(row,fmt(s.since));td(row,fmt(s.lastSeen));
+  const active=td(row,''),pill=document.createElement('span');badge(pill,s.online?'Online':'Idle',s.online?'':'muted');active.append(pill);
+  const actions=td(row,''),b=document.createElement('button');b.className='danger';b.textContent='Sign out';b.addEventListener('click',()=>revoke(s));actions.append(b);tbody.append(row);
+ }
+ if(!list.length){const row=document.createElement('tr'),cell=td(row,sessions.length?'No matching sessions.':'No active sessions.');cell.className='empty';cell.colSpan=6;tbody.append(row)}
+ $('session-summary').textContent='Showing '+list.length+' of '+sessions.length+' valid sessions. Idle sessions expire automatically.';
+}
+function render(data){config=data.config;sessions=data.sessions;const f=config.feat;
+ $('setup-notice').hidden=!!config.configured;$('initialize-card').hidden=!!config.configured;$('rotate-card').hidden=!config.configured;
+ $('m-live').textContent=sessions.filter(x=>x.online).length;$('m-status').textContent=!config.configured?'Not set up':config.maint?'Maintenance':'Available';$('m-status-note').textContent=!config.configured?'Initialize existing access code':config.maint?'Team access paused':'Team access enabled';$('m-lock').textContent=duration(config.lockMin);$('m-features').textContent=Object.values(f).filter(Boolean).length+' / 4';$('updated').textContent=fmt(config.updated);
+ badge($('team-status'),config.maint?'Paused':'Enabled',config.maint?'warn':'');$('current-note').textContent=config.note||'No active announcement.';
+ if(!dirty.timer)$('lock-min').value=config.lockMin;
+ if(!dirty.maint)$('maintenance').checked=config.maint;
+ if(!dirty.features)for(const k of Object.keys(f))$('f-'+k).checked=f[k];
+ if(!dirty.note)$('note').value=config.note;renderNote();renderSessions();status(true)
+}
+function open(data){authenticated=true;$('login').hidden=true;$('app').hidden=false;render(data);if(!poll)poll=setInterval(refresh,10000)}
+function close(message=''){revision++;authenticated=false;$('app').hidden=true;$('login').hidden=false;$('admin-password').value='';msg('login-message',message,!!message);if(poll){clearInterval(poll);poll=null}for(const k of Object.keys(dirty))dirty[k]=false;config=null;sessions=[];['current-code','new-code','confirm-code','initialize-code'].forEach(id=>$(id).value='')}
+async function refresh(){if(loading||busy||!authenticated)return;loading=true;const rev=revision;try{const data=await api('/api/admin/dashboard');if(authenticated&&revision===rev)render(data)}catch(e){if(e.status===401||e.status===403)close('Your admin session ended. Sign in again.');else status(false)}finally{loading=false}}
+$('login-form').addEventListener('submit',async e=>{e.preventDefault();$('login-button').disabled=true;msg('login-message','Signing in…');try{open(await api('/api/admin/login',{email:$('admin-email').value.trim(),password:$('admin-password').value}));$('admin-password').value='';showPage('overview')}catch(err){msg('login-message',err.status?err.message:'Unable to connect to Supabase. Check the setup instructions and internet connection.',true)}finally{$('login-button').disabled=false}});
+$('logout').addEventListener('click',async()=>{try{await api('/api/admin/logout',{});close()}catch(e){if(e.status===401||e.status===403)close();else toast('Could not sign out. Check the server connection.',true)}});
+$('refresh').addEventListener('click',refresh);
+$('search').addEventListener('input',renderSessions);$('shift-filter').addEventListener('change',renderSessions);
+async function action(url,body,feedback,key,success){if(busy)return false;busy=true;revision++;if(feedback)msg(feedback,'Saving…');try{const data=await api(url,body);if(key)dirty[key]=false;render(data);if(feedback)msg(feedback,success);else toast(success);return true}catch(e){if(e.status===401||e.status===403)close('Your admin session ended. Sign in again.');else{const message=e.status?e.message:'Connection failed. No change confirmed.';if(feedback)msg(feedback,message,true);else toast(message,true)}return false}finally{busy=false}}
+async function revoke(s){if(confirm('Sign out '+s.name+' from the generator?'))await action('/api/admin/revoke',{id:s.id},null,null,'Session revoked. The connected generator will lock on its next sync.')}
+$('revoke-all').addEventListener('click',()=>{if(confirm('Sign out all generator users?'))action('/api/admin/revoke',{all:true},null,null,'All generator sessions revoked.')});
+$('lock-min').addEventListener('input',()=>dirty.timer=true);document.querySelectorAll('[data-min]').forEach(b=>b.addEventListener('click',()=>{$('lock-min').value=b.dataset.min;dirty.timer=true}));
+$('timer-form').addEventListener('submit',e=>{e.preventDefault();action('/api/admin/config',{lockMin:Number($('lock-min').value)},'timer-msg','timer','Auto-lock timer saved.')});
+$('maintenance').addEventListener('change',()=>dirty.maint=true);$('maint-form').addEventListener('submit',e=>{e.preventDefault();const maint=$('maintenance').checked;if(maint&&!config.maint&&!confirm('Enable maintenance and immediately revoke team sessions?'))return;action('/api/admin/config',{maint},'maint-msg','maint','Maintenance setting saved.')});
+for(const k of ['add','saved','dl','pedit'])$('f-'+k).addEventListener('change',()=>dirty.features=true);
+$('features-form').addEventListener('submit',e=>{e.preventDefault();const feat=Object.fromEntries(['add','saved','dl','pedit'].map(k=>[k,$('f-'+k).checked]));action('/api/admin/config',{feat},'features-msg','features','Feature permissions saved.')});
+$('note').addEventListener('input',()=>{dirty.note=true;renderNote()});
+$('note-form').addEventListener('submit',e=>{e.preventDefault();action('/api/admin/config',{note:$('note').value},'note-msg','note','Announcement published.')});
+$('clear-note').addEventListener('click',()=>action('/api/admin/config',{note:''},'note-msg','note','Announcement cleared.'));
+$('initialize-form').addEventListener('submit',async e=>{e.preventDefault();if(await action('/api/admin/initialize',{code:$('initialize-code').value},'initialize-msg',null,'Generator access initialized.')){$('initialize-code').value='';toast('Generator access initialized. Team members can sign in using the existing code.')}});
+$('code-form').addEventListener('submit',async e=>{e.preventDefault();const current=$('current-code').value,next=$('new-code').value;if(next!==$('confirm-code').value){msg('code-msg','The new codes do not match.',true);return}if(!confirm('Change access code and sign out all team members?'))return;if(await action('/api/admin/access-code',{current,next},'code-msg',null,'Access code changed. All team sessions revoked.'))['current-code','new-code','confirm-code'].forEach(id=>$(id).value='')});
+if(location.protocol==='file:'){msg('login-message','Publish this page to GitHub Pages and open its HTTPS address.',true)}
+else if(!configuredConnection()){msg('login-message','Setup required: add the Supabase URL and publishable key to this HTML file.',true)}
+
+</script>
+</body></html>

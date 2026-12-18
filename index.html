@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<title>Proxy Generator</title>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--tx:#0f1b2d;--mu:#5b6b80;--bd:#dbe3ee;--ac:#1d4ed8;--ac2:#0ea5a4;--inp:#f8fafc;--act:#fff;--sh:0 1px 2px rgba(15,27,45,.05),0 10px 28px rgba(15,27,45,.07);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08101d;--card:#0f1a2c;--tx:#e6edf7;--mu:#8fa3bd;--bd:#223350;--ac:#3b82f6;--ac2:#2dd4bf;--inp:#0a1424;--sh:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#08101d;--card:#0f1a2c;--tx:#e6edf7;--mu:#8fa3bd;--bd:#223350;--ac:#3b82f6;--ac2:#2dd4bf;--inp:#0a1424;--sh:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:860px;margin:0 auto;padding:22px 16px 40px}
+.top{display:flex;align-items:center;gap:14px;padding:16px 22px;margin-bottom:18px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#071a33 0%,#0d2b52 55%,#0b4a63 100%);box-shadow:var(--sh);border-bottom:3px solid var(--ac2)}
+.top img{height:44px;width:44px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
+h1{font-size:21px;font-weight:700;letter-spacing:-.01em;margin:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:var(--sh)}
+.card h2{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}
+.card h2 span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-size:11px;letter-spacing:0}
+.card h2 b{font-weight:700}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+label{display:block;font-size:12px;font-weight:600;color:var(--mu);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--inp);color:var(--tx);font:inherit;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+textarea{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+#out{background:#f4f7fb;color:#1f3a5c;border-color:#d5e0ee;line-height:1.75;min-height:200px;white-space:pre;overflow:auto}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #out{background:#0c1829;color:#b7cbe6;border-color:#223350}}
+button{padding:10px 18px;border:0;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--act);font:inherit;font-weight:600;cursor:pointer;box-shadow:0 2px 8px color-mix(in srgb,var(--ac) 35%,transparent);transition:transform .12s,filter .15s}
+button:hover{filter:brightness(1.07);transform:translateY(-1px)}
+button:active{transform:none}
+button.o{background:transparent;color:var(--tx);border:1px solid var(--bd);box-shadow:none}
+button.o:hover{background:var(--inp);filter:none;border-color:var(--ac)}
+.r{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.w{color:#b45309;font-size:13px;margin-top:10px}
+.n{color:var(--mu);font-size:12px;margin-top:6px}
+details{margin-top:14px}summary{cursor:pointer;color:var(--ac);font-size:13px;font-weight:600}
+footer{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid var(--bd);color:var(--mu);font-size:12px}
+footer img{height:40px;width:40px;border-radius:50%}
+body.locked .card:not(#lock){display:none}body:not(.locked) #lock{display:none}body.locked #lk{display:none}
+main{max-width:none;padding:0}
+body.locked main{max-width:760px;margin:0 auto;padding:22px 16px}
+body.locked #app{display:none}
+body:not(.locked) header.top{display:none}
+#app{display:flex;min-height:100vh}
+#sb{width:252px;flex:none;background:#0a1730;color:#cbd5e1;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:14px 12px;border-right:1px solid #16264a}
+.sbh{display:flex;align-items:center;gap:10px;padding:6px 8px 16px;border-bottom:1px solid #16264a;color:#fff;font-weight:700;font-size:16px}
+.sbh img{height:36px;width:36px;border-radius:50%}
+#sb nav{display:flex;flex-direction:column;gap:4px;margin:14px 0;flex:1}
+.nv{display:flex;align-items:center;gap:12px;width:100%;background:transparent;color:#cbd5e1;border:0;box-shadow:none;border-radius:9px;padding:10px 12px;text-align:left;font-weight:500}
+.nv:hover{background:#12234a;filter:none;transform:none}
+.nv.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
+.nv svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sbu{background:#0f1f40;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.8;margin-bottom:8px;overflow-wrap:anywhere}.sbu b{color:#fff;font-weight:600}
+#ct{flex:1;min-width:0;padding:0 26px 30px}
+.tb{display:flex;align-items:center;gap:12px;padding:20px 0 16px}
+#pt2{font-size:21px;font-weight:700;letter-spacing:-.01em}
+.pb{display:flex;align-items:center;gap:16px;padding:22px;color:#fff;background:linear-gradient(135deg,#1d4ed8,#0ea5a4)}
+.pb .av{height:64px;width:64px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.pb .av svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round}
+.pn{font-size:20px;font-weight:700}.ps{opacity:.85;font-size:13px}
+.pb button{margin-left:auto;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.hl{margin:0;padding-left:20px;line-height:1.9}
+input:disabled,select:disabled{opacity:.8;cursor:default}.v{padding:6px 0;font-weight:600}
+@media(max-width:820px){#sb{position:fixed;left:-280px;top:0;z-index:30;transition:left .2s}#sb.open{left:0;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}#ct{padding:0 14px 26px}}
+#app.hide #sb{display:none}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:var(--inp)}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);margin-left:6px}
+.srow button{padding:6px 12px;font-size:12px}
+a.btn{display:inline-block;padding:6px 12px;font-size:12px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:600;text-decoration:none}a.btn:hover{filter:brightness(1.07)}
+.bt{display:flex;flex-direction:column;line-height:1.25;min-width:0;font-size:15px}.bt small{font-size:12px;font-weight:500;color:#9fb3d1;overflow-wrap:anywhere}
+#lock{max-width:420px;margin:7vh auto 0;padding:30px 28px}
+#lock .lh{text-align:center;margin-bottom:22px}
+#lock .lh img{height:64px;width:64px;border-radius:50%;box-shadow:0 0 0 3px color-mix(in srgb,var(--ac2) 30%,transparent)}
+#lock .lh b{display:block;font-size:20px;margin-top:10px;letter-spacing:-.01em}
+#lock .g{grid-template-columns:1fr;gap:16px}#lock select,#lock input{height:44px}
+#lock .r{margin-top:22px}#lock .r button{width:100%;padding:12px}
+header.top{display:none}
+#ct>*{width:100%;max-width:980px;margin-left:auto;margin-right:auto}
+.tb{flex-wrap:wrap}
+html,body{overflow-x:hidden}
+#app{min-height:100dvh}#sb{height:100dvh}
+@media(max-width:820px){#sb{height:100dvh;width:min(280px,86vw)}#sb.open{left:0}.card{padding:16px}#ct{padding:0 12px 24px}}
+#mb{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:40;width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:10px;background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:var(--sh);transform:none}
+#mb:hover{transform:none;filter:none;border-color:var(--ac)}
+#mb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.sbh{padding:54px 8px 14px}
+@media(max-width:1100px){#app.hide .tb{padding-left:56px}}
+@media(max-width:820px){.tb{padding-left:56px}}
+@media(min-width:821px){
+#sb{position:fixed;left:0;top:0;bottom:0;height:auto;z-index:30;transform:translateX(0);transition:transform .3s ease,visibility 0s}
+#app.hide #sb{display:flex;transform:translateX(-100%);visibility:hidden;transition:transform .3s ease,visibility 0s .3s}
+#ct{margin-left:252px;transition:margin-left .3s ease}
+#app.hide #ct{margin-left:0}
+}
+@media(max-width:820px){#sb{transition:left .3s ease}}
+#mb{transition:background .25s,color .25s,border-color .25s}
+body.sbopen #mb{background:#12234a;color:#e6edf7;border-color:#1f3566;box-shadow:none}
+#lock{position:relative}
+.thb{width:38px;height:38px;padding:0;display:grid;place-items:center}
+.thb svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme="dark"] #out{background:#0c1829;color:#b7cbe6;border-color:#223350}
+.bn{padding:10px 14px;margin-bottom:14px;border-radius:10px;background:color-mix(in srgb,var(--ac2) 14%,transparent);border-left:4px solid var(--ac2);font-weight:500;overflow-wrap:anywhere}
+.chk label{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--tx);font-weight:500;margin:8px 0}
+.chk input{width:auto}
+</style></head><body class="locked"><main>
+<header class="top"><img id="tl" alt="DashPilot" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><h1>Proxy Generator</h1></header>
+
+<div class="card" id="lock"><button class="o thb" aria-label="Switch light or dark mode" title="Light / dark mode" style="position:absolute;top:14px;right:14px"></button><div class="lh"><img id="ll" alt="DashPilot" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><b>Proxy Generator</b><div class="n" style="margin:2px 0 0">Sign in to continue</div></div><div class="g"><div><label>Your name</label><input id="vn" autocomplete="name" placeholder="Your full name"></div><div><label>Employee ID</label><input id="vi" autocomplete="off" placeholder="Employee ID"></div><div><label>Working shift</label><select id="vs"><option value="">Select shift</option><option>Day Shift</option><option>Night Shift</option><option>General Shift</option></select></div><div><label>Access code</label><input id="vp" type="password" autocomplete="off" placeholder="Access code"></div></div><div class="r"><button id="vu">Unlock</button></div><div class="n" id="connection-state" style="text-align:center;margin-top:12px">Connecting to shared database…</div><div class="w" id="vm" style="text-align:center"></div><div class="n" style="text-align:center;margin-top:18px">&copy; 2026 DashPilot by Shahnawaj Ahmad</div></div>
+<div id="app">
+<aside id="sb"><div class="sbh"><img id="sbl" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><span class="bt">Proxy Generator<small id="sbn"></small></span></div>
+<nav><button class="nv on" data-v="gen"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Proxy Generator</button><button class="nv" data-v="saved"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 10h16"/></svg>Saved Proxies</button><button class="nv" data-v="prof"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>My Profile</button><button class="nv" data-v="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>Help</button></nav>
+<div class="sbu">Name: <b id="un"></b><br>Employee ID: <b id="ui"></b><br>Email: <b id="ue"></b><br>Role: <b id="ur"></b></div>
+<button class="nv" id="lo"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Logout</button></aside>
+<section id="ct"><div class="tb"><button id="mb" aria-label="Open or close menu" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div><span id="pt2">Proxy Generator</span><div class="n" id="pt3" style="margin:0"></div></div>
+<div class="r" id="lk" style="margin:0 0 0 auto;align-items:center"><span class="n" id="sess"></span><button class="o thb" aria-label="Switch light or dark mode" title="Light / dark mode"></button><button class="o" id="ln" style="padding:4px 10px;font-size:12px">Lock now</button></div>
+</div>
+<div id="bn" class="bn" style="display:none"></div>
+<div id="v-gen">
+<div class="card"><h2><span>1</span>Proxy provider</h2>
+<div class="g">
+<div><label>Provider</label><select id="prov"></select></div>
+<div><label>Account / username part</label><input id="acct" autocomplete="off"></div>
+<div><label>Password (auto-filled per provider)</label><input id="pass" autocomplete="off"></div>
+</div>
+<div class="r" style="align-items:center"><button class="o" id="addp">+ Add proxy</button><span class="n" id="gmsg"></span></div>
+<div id="addbox" style="display:none;margin-top:12px"><label>Paste a proxy line in any common order. It is analysed and added to the provider list automatically.</label><input id="sample" autocomplete="off" placeholder="user:pass:host:port  or  host:port:user:pass  or  user:pass@host:port"><div class="g" style="margin-top:10px"><div><label>Name (optional)</label><input id="pname" placeholder="auto, from the host name"></div></div><div class="r"><button id="det">Add to list</button></div><div class="n" id="amsg"></div></div>
+</div>
+
+<div class="card"><h2><span>2</span>Location &amp; quantity</h2>
+<div class="g">
+<div><label>Country</label><select id="cc"></select></div>
+<div><label>State / region</label><input id="state" list="sl" placeholder="pick or type (optional)"><datalist id="sl"></datalist></div>
+<div><label>City</label><input id="city" list="cl" placeholder="pick or type (optional)"><datalist id="cl"></datalist></div>
+<div><label>ZIP code</label><input id="zip" placeholder="optional"></div>
+<div><label>Number of IPs</label><input id="cnt" type="number" min="1" max="1000" value="10"></div>
+<div><label>Session time</label><input id="time" type="number" min="1"></div>
+<div><label>Output format</label><select id="fmt">
+<option value="a">host:port:user:pass</option>
+<option value="b">user:pass@host:port</option>
+<option value="c">http://user:pass@host:port</option>
+<option value="d">user:pass:host:port</option>
+<option value="e">host:port@user:pass</option></select></div>
+</div>
+<div class="w" id="warn"></div>
+<details><summary>Advanced: host, port and templates (editable)</summary>
+<div class="g" style="margin-top:10px">
+<div><label>Host</label><input id="host"></div>
+<div><label>Port (DataImpulse: start port)</label><input id="port"></div></div>
+<label style="margin-top:10px">Username template</label><textarea id="ut" rows="2"></textarea>
+<label style="margin-top:10px">Password template</label><textarea id="pt" rows="1"></textarea>
+<div class="n">Tokens: {acct} {pass} {cc} {CC} {state} {city} {zip} {sid} {time}. Text in [brackets] is only included when its tokens are filled. State/city/zip parameter names are best guesses for most providers: confirm in the provider's docs and edit here.</div>
+</details>
+<div class="r"><button id="go">Generate</button><button class="o" id="cp">Copy</button><button class="o" id="dl">Download .txt</button></div>
+</div>
+
+<div class="card"><h2><span>3</span><b id="out-l">Output</b></h2><textarea id="out" rows="10" readonly></textarea></div>
+
+</div>
+<div id="v-saved" style="display:none"><div class="card"><h2>Saved proxies</h2><div class="n" style="margin:0 0 12px">Every proxy in your provider list is shown here. Proxies you add are saved under your name on this device, so they will be here the next time you sign in with the same name. Remove any you no longer need.</div><div id="slist"></div><div class="r"><button class="o" id="sadd">+ Add new proxy</button><button class="o" id="srest" style="display:none">Restore removed providers</button></div></div></div>
+<div id="v-prof" style="display:none"><div class="card" style="padding:0;overflow:hidden"><div class="pb"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><div><div class="pn" id="pn"></div><div class="ps" id="ps"></div></div><button class="o" id="pe">Edit Profile</button></div>
+<div style="padding:20px"><div class="g">
+<div><label>Full Name</label><input id="pfn" disabled></div>
+<div><label>Employee ID</label><input id="pfi" disabled placeholder="Not provided"></div>
+<div><label>Email Address</label><input id="pfe" type="email" disabled placeholder="name@example.com"></div>
+<div><label>Phone Number</label><input id="pfp" disabled placeholder="+91 00000 00000"></div>
+<div><label>Working Shift</label><select id="pfs" disabled><option>Day Shift</option><option>Night Shift</option><option>General Shift</option></select></div>
+<div><label>Role</label><input id="pfr" disabled placeholder="e.g. Team member"></div>
+</div>
+<div class="r" id="psv" style="display:none"><button id="psave">Save changes</button><button class="o" id="pcan">Cancel</button></div>
+<div class="w" id="pm"></div>
+<div class="g" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--bd)"><div><label>Signed in at</label><div class="v" id="pft"></div></div></div>
+<div class="n">Your profile details are kept in this browser only. They are not sent anywhere.</div></div></div></div>
+<div id="v-help" style="display:none"><div class="card"><h2>How to use</h2><ol class="hl"><li>Open <b>Proxy Generator</b>, choose a provider and check the account and password.</li><li>Pick the country and, if needed, the state, city or ZIP. Set how many IPs you need.</li><li>Press <b>Generate</b>, then <b>Copy</b> or <b>Download .txt</b>.</li><li>Use <b>+ Add proxy</b> to paste a new proxy. It is read and added to the list automatically.</li><li>The tool locks automatically after <span id="hlock">4 hours</span>. Copy your lines first, then sign in again.</li></ol></div>
+<div class="card"><h2>Need help?</h2><div class="n" style="margin:0 0 12px">Having a problem with the tool? Contact us on Viber or Instagram.</div>
+<div class="srow"><div><b>Viber</b><div class="n" style="margin:2px 0 0">Shahnawaj Ahmad</div></div><div class="r" style="margin:0"><button class="o" id="cvb">Copy name</button></div></div>
+<div class="srow"><div><b>Instagram</b><div class="n" style="margin:2px 0 0">@dashpilot.studio</div></div><div class="r" style="margin:0"><a class="btn" href="https://www.instagram.com/dashpilot.studio/" target="_blank" rel="noopener noreferrer">Open Instagram</a></div></div></div></div>
+<footer><img alt="DashPilot logo" src="data:image/webp;base64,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"><span>&copy; 2026 DashPilot by Shahnawaj Ahmad. All rights reserved.</span></footer>
+</section></div>
+<script>
+const $=id=>document.getElementById(id);
+const P={
+udeal:{n:'Udeal',host:'us.udealproxy.com',port:6666,time:120,acct:'',u:'userId-{acct}-region-{cc}[-state-{state}][-city-{city}][-zip-{zip}]-session-{sid}-sessTime-{time}',p:'{pass}'},
+ipweb:{n:'IPWeb',host:'gate1.ipweb.cc',port:7778,time:90,acct:'',u:'B_{acct}_{CC}[_{state}][_{city}][_{zip}]_1583__{time}_{sid}',p:'{pass}'},
+ipip:{n:'IPIPBright',host:'sp.ipipbright.net',port:1000,time:120,acct:'',u:'{acct}_area-{CC}[_state-{state}][_city-{city}][_zip-{zip}]_life-{time}_session-{sid}',p:'{pass}'},
+p001:{n:'Proxy001',host:'us.proxy001.com',port:7878,time:180,acct:'',u:'{acct}_custom_zone_{CC}[_state_{state}][_city_{city}][_zip_{zip}]_ssid_{sid}_time_{time}',p:'{pass}'},
+arx:{n:'ArxLabs',host:'us.arxlabs.io',port:3010,time:100,acct:'',u:'{acct}-region-{CC}[-state-{state}][-city-{city}][-zip-{zip}]-sid-{sid}-t-{time}',p:'{pass}'},
+royal:{n:'IPRoyal',host:'91.239.130.17',port:12321,time:144,acct:'',u:'{acct}',p:'{pass}_country-{cc}[_state-{state}][_city-{city}][_zip-{zip}]_session-{sid}_lifetime-{time}h'},
+royalcn:{n:'IPRoyal-style (China host)',host:'103.214.44.131',port:12321,time:24,acct:'',u:'{acct}',p:'{pass}_country-{cc}[_state-{state}][_city-{city}][_zip-{zip}]_session-{sid}_lifetime-{time}h'},
+kook:{n:'Kookeey',host:'gate.kookeey.info',port:1000,time:0,acct:'',u:'{acct}',p:'{pass}-{CC}[-{state}][-{city}][-{zip}]-{sid}'},
+dataimp:{n:'DataImpulse',host:'gw.dataimpulse.com',port:10000,time:0,acct:'',u:'{acct}__cr.{cc}[;state.{state}][;city.{city}][;zip.{zip}]',p:'{pass}',fmtb:1,portInc:1},
+p711:{n:'711Proxy',host:'global.rotgb.711proxy.com',port:10000,time:100,acct:'',u:'{acct}-zone-custom-region-{CC}[-st-{state}][-city-{city}][-zip-{zip}]-session-{sid}-sessTime-{time}-sessAuto-1',p:'{pass}'}
+};
+const C={AF:"Afghanistan",AL:"Albania",DZ:"Algeria",AS:"American Samoa",AD:"Andorra",AO:"Angola",AI:"Anguilla",AG:"Antigua and Barbuda",AR:"Argentina",AM:"Armenia",AW:"Aruba",AU:"Australia",AT:"Austria",AZ:"Azerbaijan",BS:"Bahamas",BH:"Bahrain",BD:"Bangladesh",BB:"Barbados",BY:"Belarus",BE:"Belgium",BZ:"Belize",BJ:"Benin",BM:"Bermuda",BT:"Bhutan",BO:"Bolivia",BA:"Bosnia and Herzegovina",BW:"Botswana",BR:"Brazil",VG:"British Virgin Islands",BN:"Brunei",BG:"Bulgaria",BF:"Burkina Faso",BI:"Burundi",KH:"Cambodia",CM:"Cameroon",CA:"Canada",CV:"Cape Verde",KY:"Cayman Islands",CF:"Central African Republic",TD:"Chad",CL:"Chile",CN:"China",CO:"Colombia",KM:"Comoros",CG:"Congo",CD:"Congo (DR)",CR:"Costa Rica",CI:"Cote d'Ivoire",HR:"Croatia",CU:"Cuba",CW:"Curacao",CY:"Cyprus",CZ:"Czechia",DK:"Denmark",DJ:"Djibouti",DM:"Dominica",DO:"Dominican Republic",EC:"Ecuador",EG:"Egypt",SV:"El Salvador",GQ:"Equatorial Guinea",ER:"Eritrea",EE:"Estonia",SZ:"Eswatini",ET:"Ethiopia",FJ:"Fiji",FI:"Finland",FR:"France",GF:"French Guiana",PF:"French Polynesia",GA:"Gabon",GM:"Gambia",GE:"Georgia",DE:"Germany",GH:"Ghana",GI:"Gibraltar",GR:"Greece",GL:"Greenland",GD:"Grenada",GP:"Guadeloupe",GU:"Guam",GT:"Guatemala",GG:"Guernsey",GN:"Guinea",GW:"Guinea-Bissau",GY:"Guyana",HT:"Haiti",HN:"Honduras",HK:"Hong Kong",HU:"Hungary",IS:"Iceland",IN:"India",ID:"Indonesia",IR:"Iran",IQ:"Iraq",IE:"Ireland",IM:"Isle of Man",IL:"Israel",IT:"Italy",JM:"Jamaica",JP:"Japan",JE:"Jersey",JO:"Jordan",KZ:"Kazakhstan",KE:"Kenya",KI:"Kiribati",XK:"Kosovo",KW:"Kuwait",KG:"Kyrgyzstan",LA:"Laos",LV:"Latvia",LB:"Lebanon",LS:"Lesotho",LR:"Liberia",LY:"Libya",LI:"Liechtenstein",LT:"Lithuania",LU:"Luxembourg",MO:"Macao",MG:"Madagascar",MW:"Malawi",MY:"Malaysia",MV:"Maldives",ML:"Mali",MT:"Malta",MQ:"Martinique",MR:"Mauritania",MU:"Mauritius",YT:"Mayotte",MX:"Mexico",MD:"Moldova",MC:"Monaco",MN:"Mongolia",ME:"Montenegro",MS:"Montserrat",MA:"Morocco",MZ:"Mozambique",MM:"Myanmar",NA:"Namibia",NP:"Nepal",NL:"Netherlands",NC:"New Caledonia",NZ:"New Zealand",NI:"Nicaragua",NE:"Niger",NG:"Nigeria",KP:"North Korea",MK:"North Macedonia",NO:"Norway",OM:"Oman",PK:"Pakistan",PS:"Palestine",PA:"Panama",PG:"Papua New Guinea",PY:"Paraguay",PE:"Peru",PH:"Philippines",PL:"Poland",PT:"Portugal",PR:"Puerto Rico",QA:"Qatar",RE:"Reunion",RO:"Romania",RU:"Russia",RW:"Rwanda",KN:"Saint Kitts and Nevis",LC:"Saint Lucia",VC:"Saint Vincent and the Grenadines",WS:"Samoa",SM:"San Marino",ST:"Sao Tome and Principe",SA:"Saudi Arabia",SN:"Senegal",RS:"Serbia",SC:"Seychelles",SL:"Sierra Leone",SG:"Singapore",SX:"Sint Maarten",SK:"Slovakia",SI:"Slovenia",SB:"Solomon Islands",SO:"Somalia",ZA:"South Africa",KR:"South Korea",SS:"South Sudan",ES:"Spain",LK:"Sri Lanka",SD:"Sudan",SR:"Suriname",SE:"Sweden",CH:"Switzerland",SY:"Syria",TW:"Taiwan",TJ:"Tajikistan",TZ:"Tanzania",TH:"Thailand",TL:"Timor-Leste",TG:"Togo",TO:"Tonga",TT:"Trinidad and Tobago",TN:"Tunisia",TR:"Turkey",TM:"Turkmenistan",TC:"Turks and Caicos Islands",VI:"US Virgin Islands",UG:"Uganda",UA:"Ukraine",AE:"United Arab Emirates",GB:"United Kingdom",US:"United States",UY:"Uruguay",UZ:"Uzbekistan",VU:"Vanuatu",VA:"Vatican City",VE:"Venezuela",VN:"Vietnam",YE:"Yemen",ZM:"Zambia",ZW:"Zimbabwe"};
+const US=['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming'];
+function rebuildProv(sel){const list=$('prov');list.replaceChildren();for(const [k,v] of Object.entries(P)){const option=document.createElement('option');option.value=k;option.textContent=v.n;list.appendChild(option)}if(sel&&P[sel])list.value=sel}
+$('cc').innerHTML=Object.entries(C).map(([k,v])=>`<option value="${k}">${v} (${k})</option>`).join('');
+$('cc').value='US';
+const sv=(k,v)=>{try{localStorage.setItem('pg_'+$('prov').value+'_'+k,v)}catch(e){}};
+const ld=(k,d)=>{try{const x=localStorage.getItem('pg_'+$('prov').value+'_'+k);return x===null?d:x}catch(e){return d}};
+function loadProv(){const p=P[$('prov').value];$('host').value=p.host;$('port').value=p.port;$('time').value=p.time||'';const m=MEM[$('prov').value]||p.cs||{};$('acct').value=m.a||'';$('pass').value=m.p||'';$('ut').value=p.u;$('pt').value=p.p;$('fmt').value=p.fmt||(p.fmtb?'b':'a');chk()}
+const parse=s=>Object.fromEntries(s.split('|').map(x=>{const i=x.indexOf(':');return[x.slice(0,i),x.slice(i+1).split(',')]}));
+const DATA={
+US:parse('Alabama:Birmingham,Montgomery,Mobile,Huntsville,Anniston|Alaska:Anchorage,Fairbanks,Juneau|Arizona:Phoenix,Tucson,Mesa,Scottsdale,Tempe|Arkansas:Little Rock,Fayetteville,Fort Smith|California:Los Angeles,San Francisco,San Diego,San Jose,Sacramento,Fresno|Colorado:Denver,Colorado Springs,Aurora,Boulder|Connecticut:Hartford,New Haven,Stamford|Delaware:Wilmington,Dover|Florida:Miami,Orlando,Tampa,Jacksonville,Fort Lauderdale|Georgia:Atlanta,Savannah,Augusta,Columbus|Hawaii:Honolulu,Hilo|Idaho:Boise,Meridian|Illinois:Chicago,Springfield,Naperville,Peoria|Indiana:Indianapolis,Fort Wayne,Evansville|Iowa:Des Moines,Cedar Rapids,Davenport|Kansas:Wichita,Kansas City,Topeka|Kentucky:Louisville,Lexington,Bowling Green|Louisiana:New Orleans,Baton Rouge,Shreveport|Maine:Portland,Bangor|Maryland:Baltimore,Rockville,Annapolis|Massachusetts:Boston,Worcester,Cambridge,Springfield|Michigan:Detroit,Grand Rapids,Ann Arbor,Lansing|Minnesota:Minneapolis,Saint Paul,Rochester|Mississippi:Jackson,Gulfport,Biloxi|Missouri:Kansas City,Saint Louis,Springfield|Montana:Billings,Missoula|Nebraska:Omaha,Lincoln|Nevada:Las Vegas,Reno,Henderson|New Hampshire:Manchester,Nashua|New Jersey:Newark,Jersey City,Trenton,Paterson|New Mexico:Albuquerque,Santa Fe,Las Cruces|New York:New York,Buffalo,Rochester,Albany,Syracuse|North Carolina:Charlotte,Raleigh,Greensboro,Durham|North Dakota:Fargo,Bismarck|Ohio:Columbus,Cleveland,Cincinnati,Toledo|Oklahoma:Oklahoma City,Tulsa|Oregon:Portland,Salem,Eugene|Pennsylvania:Philadelphia,Pittsburgh,Harrisburg,Allentown|Rhode Island:Providence,Warwick|South Carolina:Charleston,Columbia,Greenville|South Dakota:Sioux Falls,Rapid City|Tennessee:Nashville,Memphis,Knoxville,Chattanooga|Texas:Houston,Dallas,Austin,San Antonio,Fort Worth,El Paso|Utah:Salt Lake City,Provo,Ogden|Vermont:Burlington,Montpelier|Virginia:Richmond,Virginia Beach,Arlington,Norfolk|Washington:Seattle,Spokane,Tacoma,Bellevue|West Virginia:Charleston,Morgantown|Wisconsin:Milwaukee,Madison,Green Bay|Wyoming:Cheyenne,Casper'),
+CA:parse('Ontario:Toronto,Ottawa,Mississauga,Hamilton|Quebec:Montreal,Quebec City,Laval|British Columbia:Vancouver,Victoria,Surrey|Alberta:Calgary,Edmonton|Manitoba:Winnipeg|Nova Scotia:Halifax'),
+IN:parse('Delhi:New Delhi,Delhi|Maharashtra:Mumbai,Pune,Nagpur|Karnataka:Bengaluru,Mysuru|Tamil Nadu:Chennai,Coimbatore|Telangana:Hyderabad|West Bengal:Kolkata|Gujarat:Ahmedabad,Surat|Uttar Pradesh:Lucknow,Noida,Kanpur|Rajasthan:Jaipur,Jodhpur|Haryana:Gurgaon,Faridabad'),
+AU:parse('New South Wales:Sydney,Newcastle|Victoria:Melbourne,Geelong|Queensland:Brisbane,Gold Coast|Western Australia:Perth|South Australia:Adelaide'),
+GB:parse('England:London,Manchester,Birmingham,Leeds|Scotland:Glasgow,Edinburgh|Wales:Cardiff,Swansea|Northern Ireland:Belfast'),
+DE:parse('Bavaria:Munich,Nuremberg|Berlin:Berlin|Hesse:Frankfurt,Wiesbaden|North Rhine-Westphalia:Cologne,Dusseldorf,Dortmund|Hamburg:Hamburg')};
+const CITY={FR:'Paris,Lyon,Marseille',IT:'Rome,Milan,Naples',ES:'Madrid,Barcelona,Valencia',NL:'Amsterdam,Rotterdam',JP:'Tokyo,Osaka,Kyoto',KR:'Seoul,Busan',SG:'Singapore',HK:'Hong Kong',BR:'Sao Paulo,Rio de Janeiro,Brasilia',MX:'Mexico City,Guadalajara,Monterrey',AE:'Dubai,Abu Dhabi',CN:'Beijing,Shanghai,Shenzhen,Guangzhou',TR:'Istanbul,Ankara',RU:'Moscow,Saint Petersburg',ID:'Jakarta,Surabaya',TH:'Bangkok,Phuket',VN:'Hanoi,Ho Chi Minh City',PH:'Manila,Cebu',MY:'Kuala Lumpur,Penang',PK:'Karachi,Lahore,Islamabad',BD:'Dhaka,Chittagong',ZA:'Johannesburg,Cape Town',NG:'Lagos,Abuja',EG:'Cairo,Alexandria',PL:'Warsaw,Krakow',SE:'Stockholm,Gothenburg',CH:'Zurich,Geneva',AR:'Buenos Aires,Cordoba',SA:'Riyadh,Jeddah'};
+Object.assign(CITY,{IQ:'Baghdad,Basra,Erbil',JO:'Amman,Zarqa,Irbid',LB:'Beirut,Tripoli,Sidon',SY:'Damascus,Aleppo,Homs',KW:'Kuwait City,Hawalli',QA:'Doha,Al Rayyan',BH:'Manama,Riffa',OM:'Muscat,Salalah,Sohar',YE:'Sanaa,Aden',PS:'Gaza,Ramallah,Hebron',MA:'Casablanca,Rabat,Marrakech,Fes',DZ:'Algiers,Oran,Constantine',TN:'Tunis,Sfax,Sousse',LY:'Tripoli,Benghazi',SD:'Khartoum,Omdurman',MR:'Nouakchott',SO:'Mogadishu,Hargeisa',DJ:'Djibouti',KM:'Moroni',IL:'Tel Aviv,Jerusalem,Haifa',IR:'Tehran,Isfahan,Shiraz',AF:'Kabul,Kandahar,Herat',GR:'Athens,Thessaloniki',PT:'Lisbon,Porto',AT:'Vienna,Salzburg',BE:'Brussels,Antwerp',IE:'Dublin,Cork',NO:'Oslo,Bergen',DK:'Copenhagen,Aarhus',FI:'Helsinki,Tampere',UA:'Kyiv,Odesa,Kharkiv',CZ:'Prague,Brno',HU:'Budapest',RO:'Bucharest,Cluj-Napoca',NZ:'Auckland,Wellington',CL:'Santiago,Valparaiso',CO:'Bogota,Medellin,Cali',PE:'Lima,Cusco',KE:'Nairobi,Mombasa',GH:'Accra,Kumasi',LK:'Colombo,Kandy',NP:'Kathmandu,Pokhara',KZ:'Almaty,Astana',TW:'Taipei,Kaohsiung',UZ:'Tashkent,Samarkand',IQ2:''});delete CITY.IQ2;
+function loadStates(){const d=DATA[$('cc').value];$('sl').innerHTML=d?Object.keys(d).map(s=>`<option value="${s}">`).join(''):'';$('state').value='';$('city').value='';loadCities()}
+function loadCities(){const cc=$('cc').value,st=$('state').value.trim(),d=DATA[cc];let l=[];if(d&&st){const k=Object.keys(d).find(x=>x.toLowerCase()===st.toLowerCase());l=k?d[k]:[]}else if(d){l=[...new Set(Object.values(d).flat())].sort()}else if(CITY[cc])l=CITY[cc].split(',');$('cl').innerHTML=l.map(c=>`<option value="${c}">`).join('')}
+const rnd=(n,al='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')=>Array.from(crypto.getRandomValues(new Uint32Array(n)),x=>al[x%al.length]).join('');
+function fill(t,v){t=t.replace(/\[([^\]]*)\]/g,(m,s)=>[...s.matchAll(/\{(\w+)\}/g)].every(x=>v[x[1]])?s:'');return t.replace(/\{(\w+)\}/g,(m,k)=>v[k]??'')}
+const slug=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+function chk(){const t=$('ut').value+$('pt').value,m=[];
+[['state','state'],['city','city'],['zip','zip']].forEach(([id,k])=>{if($(id).value.trim()&&!t.includes('{'+k+'}'))m.push(k)});
+if(!$('time').value&&/\{time\}/.test(t))m.push('session time');
+$('warn').textContent=m.length?'This provider template has no slot for: '+m.join(', ')+'. It will be ignored unless you add it in Advanced.':''}
+async function gen(){if(document.body.classList.contains('locked')||!await checkTeam())return;chk();const out=[],seen=new Set(),n=Math.min(+$('cnt').value||1,1000),cc=$('cc').value;
+while(out.length<n){const sid=rnd(10);if(seen.has(sid))continue;seen.add(sid);
+const v={acct:$('acct').value,pass:$('pass').value,cc:cc.toLowerCase(),CC:cc,state:slug($('state').value),city:slug($('city').value),zip:$('zip').value.trim(),sid,sidn:rnd(8,'0123456789'),time:$('time').value};
+const u=fill($('ut').value,v),p=fill($('pt').value,v),h=$('host').value,pt=P[$('prov').value].portInc?(+$('port').value+out.length):$('port').value,f=$('fmt').value;
+out.push({a:`${h}:${pt}:${u}:${p}`,b:`${u}:${p}@${h}:${pt}`,c:`http://${u}:${p}@${h}:${pt}`,d:`${u}:${p}:${h}:${pt}`,e:`${h}:${pt}@${u}:${p}`}[f])}
+$('out').value=out.join('\n');$('out-l').textContent='Output ('+out.length+' lines)'}
+$('prov').onchange=loadProv;$('cc').onchange=()=>{loadStates();chk()};
+['state','city','zip','time','ut','pt'].forEach(i=>$(i).oninput=chk);
+$('state').addEventListener('input',loadCities);$('state').addEventListener('change',()=>{$('city').value='';loadCities()});
+$('go').onclick=gen;
+$('cp').onclick=async()=>{if(!await checkTeam())return;try{await navigator.clipboard.writeText($('out').value)}catch(e){$('out').select();document.execCommand('copy')}$('cp').textContent='Copied';setTimeout(()=>$('cp').textContent='Copy',1200)};
+$('dl').onclick=async()=>{if(!await checkTeam()||CFG.feat.dl===false)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('out').value],{type:'text/plain'}));a.download=`proxies-${$('prov').value}-${$('cc').value}.txt`;a.click()};
+// CONNECTION SETTINGS — edit these two values identically in BOTH HTML files.
+// Use your Supabase Project URL and PUBLISHABLE key (legacy anon key also works).
+// NEVER use a secret key, service_role key, database password, or admin password here.
+const SUPABASE_URL='https://tucexzjofjmxiybhkcqk.supabase.co';
+const SUPABASE_PUBLIC_KEY='sb_publishable_x6ZsZkgGzEXhYNuWeFcfOQ_N9g8loMQ';
+function configuredConnection(){
+ try{const u=new URL(SUPABASE_URL);if(u.protocol!=='https:'||u.hostname.includes('your_project_ref')||SUPABASE_URL.includes('YOUR_PROJECT_REF'))return false;
+ if(SUPABASE_PUBLIC_KEY.startsWith('sb_publishable_'))return true;
+ const part=SUPABASE_PUBLIC_KEY.split('.')[1];if(!part)return false;return JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/'))).role==='anon';
+ }catch{return false}
+}
+const bytes64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const to64=b=>btoa(Array.from(new Uint8Array(b),x=>String.fromCharCode(x)).join(''));
+async function vaultKey(code,salt){const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function decryptVault(vault,code){const key=await vaultKey(code,bytes64(vault.s));const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes64(vault.i)},key,bytes64(vault.d));const obj=JSON.parse(new TextDecoder().decode(plain));if(!obj||typeof obj!=='object'||Array.isArray(obj))throw Error('Invalid vault');return obj}
+async function encryptVault(obj,code){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await vaultKey(code,salt);
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));return {s:to64(salt),i:to64(iv),d:to64(ct)}}
+let MEM={},LOGIN_BUSY=false,SESSION_EPOCH=0,TEAM_TOKEN='';
+async function rpcPublic(name,args={}){
+ if(!configuredConnection())throw Object.assign(Error('Set the Supabase Project URL and public key in this HTML file.'),{status:400});
+ const resp=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/'+name,{method:'POST',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json',apikey:SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+SUPABASE_PUBLIC_KEY},body:JSON.stringify(args)});
+ const result=await resp.json();
+ if(!resp.ok)throw Object.assign(Error('Database connection failed. Check Supabase setup and API permissions.'),{status:resp.status});
+ if(result&&result.error)throw Object.assign(Error(result.error),{status:result.status||400});
+ return result
+}
+async function teamAPI(url,payload={}){
+ switch(url){
+ case '/api/status':return rpcPublic('dp_status');
+ case '/api/team/login':return rpcPublic('dp_team_login',{p_name:payload.name,p_employee_id:payload.employeeId,p_shift:payload.shift,p_code:payload.code});
+ case '/api/team/session':return rpcPublic('dp_team_session',{p_token:TEAM_TOKEN});
+ case '/api/team/logout':return rpcPublic('dp_team_logout',{p_token:payload.token||TEAM_TOKEN});
+ default:throw Error('Unknown team action');
+ }
+}
+async function unlock(){if(LOGIN_BUSY)return;const nm=$('vn').value.trim(),id=$('vi').value.trim(),sh=$('vs').value,code=$('vp').value;
+ if(!nm){$('vm').textContent='Please enter your name.';return}if(!sh){$('vm').textContent='Please select your working shift.';return}
+ if(location.protocol!=='https:'&&location.hostname!=='localhost'){$('vm').textContent='Publish this HTML to GitHub Pages and open its HTTPS address.';return}
+ if(!configuredConnection()){$('vm').textContent='Connect this file to Supabase first (see the setup guide).';return}
+ LOGIN_BUSY=true;$('vu').disabled=true;$('vm').textContent='Signing in…';
+ try{const r=await teamAPI('/api/team/login',{name:nm,employeeId:id,shift:sh,code});try{MEM=await decryptVault(r.vault,code)}catch(e){teamAPI('/api/team/logout',{token:r.token}).catch(()=>{});throw Object.assign(Error('The access code could not decrypt the provider vault. Contact your administrator.'),{status:400})}TEAM_TOKEN=r.token;SESSION_EPOCH++;
+ $('vp').value='';$('vm').textContent='';WHOKEY=keyOf(nm);migrateLegacy();try{localStorage.setItem('pg_last',nm)}catch(e){}
+ setUser(nm,id,sh);T0=r.since;EXP=r.expires;CFG=r.config;document.body.classList.remove('locked');loadSaved();rebuildProv();loadProv();applyFeat();go('gen');syncSb();tick();
+ }catch(e){$('vm').textContent=e.status?e.message:'Unable to connect to Supabase. Check the project settings and internet connection.'}
+ finally{LOGIN_BUSY=false;$('vu').disabled=false}
+}
+function fillLogin(n){try{const w=JSON.parse(localStorage.getItem('pg_prof:'+keyOf(n))||'{}');if(w.n){$('vi').value=w.i||'';$('vs').value=w.s||''}}catch(e){}}
+try{const l=localStorage.getItem('pg_last')||'';$('vn').value=l;if(l)fillLogin(l)}catch(e){}
+$('vn').addEventListener('change',()=>fillLogin($('vn').value));
+$('vu').onclick=unlock;['vn','vi','vp'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')unlock()}));
+try{Object.keys(localStorage).filter(k=>/^pg_[a-z0-9]+_(acct|pass)$|^pg_unlocked$/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
+let CFG={ver:0,lockMin:240,feat:{add:true,saved:true,dl:true,pedit:true},maint:false,note:''};
+let WHO='',NM='',EID='',T0=0,WHOKEY='';
+function keyOf(n){return String(n).trim().toLowerCase().replace(/\s+/g,' ')}
+function migrateLegacy(){try{for(const [a,b] of [['pg_saved','pg_saved:'],['pg_removed','pg_removed:'],['pg_prof','pg_prof:']]){const v=localStorage.getItem(a);if(v===null)continue;
+let ok=true;if(a==='pg_prof'){try{ok=keyOf(JSON.parse(v).n||'')===WHOKEY}catch(e){ok=false}}
+if(ok&&localStorage.getItem(b+WHOKEY)===null)localStorage.setItem(b+WHOKEY,v);localStorage.removeItem(a)}}catch(e){}}
+let EXP=0;
+function lockNow(sendLogout=true){SESSION_EPOCH++;MEM={};EXP=0;const oldToken=TEAM_TOKEN;TEAM_TOKEN='';if(sendLogout&&oldToken)teamAPI('/api/team/logout',{token:oldToken}).catch(()=>{});WHO='';T0=0;WHOKEY='';loadSaved();rebuildProv();$('sb').classList.remove('open');syncSb();go('gen');['acct','pass','out','sample','pname','ut','pt'].forEach(i=>$(i).value='');$('out-l').textContent='Output';document.body.classList.add('locked');$('sess').textContent='';refreshConnection()}
+function tick(){if(!EXP)return;const s=Math.round((EXP-Date.now())/1000);if(s<=0){lockNow();$('vm').textContent='Session expired. Please enter your access code again.';return}$('sess').textContent='Auto-lock in '+(s>=3600?Math.floor(s/3600)+'h '+String(Math.floor(s%3600/60)).padStart(2,'0')+'m':Math.floor(s/60)+':'+String(s%60).padStart(2,'0'))}
+setInterval(tick,1000);$('ln').onclick=()=>lockNow();
+const P0={...P};
+const KW=/[-_](?:zone|region|area|country|session|sessid|sid|ssid|city|state|zip|sessTime|lifetime|life|time)[-_.]|__cr\./i;
+let SAVED=[];
+function persist(){if(!WHOKEY)return;try{localStorage.setItem('pg_saved:'+WHOKEY,JSON.stringify(SAVED))}catch(e){}}
+let REMOVED=[];
+function loadRem(){REMOVED=[];if(!WHOKEY)return;try{REMOVED=JSON.parse(localStorage.getItem('pg_removed:'+WHOKEY)||'[]')}catch(e){REMOVED=[]}}
+function saveRem(){if(!WHOKEY)return;try{localStorage.setItem('pg_removed:'+WHOKEY,JSON.stringify(REMOVED))}catch(e){}}
+function loadSaved(){loadRem();Object.keys(P).forEach(k=>delete P[k]);Object.keys(P0).forEach(k=>{if(!REMOVED.includes(k))P[k]=P0[k]});
+P.custom={n:'+ New proxy (custom)',host:'',port:'',time:'',acct:'',u:'',p:''};
+SAVED=[];if(WHOKEY){try{SAVED=JSON.parse(localStorage.getItem('pg_saved:'+WHOKEY)||'[]')}catch(e){SAVED=[]}}
+const bf=JSON.stringify(SAVED);
+SAVED.forEach(s=>{if(!s.u.includes('{acct}')){const m=KW.exec(s.u);if(m&&m.index>0){s.a=s.u.slice(0,m.index);s.u='{acct}'+s.u.slice(m.index)}}
+if(!s.p.includes('{pass}')){const m=KW.exec(s.p);if(m&&m.index>0){s.pw=s.p.slice(0,m.index);s.p='{pass}'+s.p.slice(m.index)}}
+s.u=addSlots(s.u);s.p=addSlots(s.p)});
+if(JSON.stringify(SAVED)!==bf)persist();
+SAVED.forEach((s,i)=>{P['s'+i]={n:s.n+' (saved)',host:s.host,port:s.port,time:s.time,acct:'',u:s.u,p:s.p,fmt:s.fmt,portInc:s.inc,cs:{a:s.a,p:s.pw}}})}
+function tk(s){let t=s;
+t=t.replace(/(__cr\.)([A-Za-z]{2})(?![A-Za-z])/i,(m,a,d)=>a+(d===d.toUpperCase()?'{CC}':'{cc}'));
+t=t.replace(/([-_])(city)([-_])([A-Za-z0-9+%]+)/i,'[$1$2$3{city}]');
+t=t.replace(/([-_])(state|st)([-_])([A-Za-z0-9+%]+)/i,'[$1$2$3{state}]');
+t=t.replace(/([-_])(zip)([-_])([A-Za-z0-9]+)/i,'[$1$2$3{zip}]');
+t=t.replace(/([-_])(region|area|country|zone)([-_])([A-Za-z]{2})(?![A-Za-z])/i,(m,a,b,c,d)=>a+b+c+(d===d.toUpperCase()?'{CC}':'{cc}'));
+t=t.replace(/([-_])(sessTime|lifetime|life|time|t)([-_])(\d+)(h?)/i,'$1$2$3{time}$5');
+t=t.replace(/([-_])(sessid|session|sid|ssid)([-_])([A-Za-z0-9]+)/i,(m,a,b,c,d)=>a+b+c+(/^\d+$/.test(d)?'{sidn}':'{sid}'));
+return t}
+const isHost=x=>/^\d{1,3}(\.\d{1,3}){3}$/.test(x)||/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(x);
+const isPort=x=>/^\d{2,5}$/.test(x);
+function parseLine(s){s=s.trim().replace(/^\w+:\/\//,'').replace(/[\s.,;]+$/,'');if(!s)return null;
+if(s.includes('@')){const i=s.lastIndexOf('@'),L=s.slice(0,i),R=s.slice(i+1);let a=R.split(':');
+if(a.length===2&&isHost(a[0])&&isPort(a[1])){const j=L.indexOf(':');if(j<0)return null;return{host:a[0],port:a[1],u:L.slice(0,j),p:L.slice(j+1),fm:'b'}}
+a=L.split(':');if(a.length===2&&isHost(a[0])&&isPort(a[1])){const j=R.indexOf(':');if(j<0)return null;return{host:a[0],port:a[1],u:R.slice(0,j),p:R.slice(j+1),fm:'e'}}return null}
+const a=s.split(':');if(a.length<4)return null;
+if(isHost(a[0])&&isPort(a[1]))return{host:a[0],port:a[1],u:a[2],p:a.slice(3).join(':'),fm:'a'};
+const n=a.length;if(isHost(a[n-2])&&isPort(a[n-1]))return{host:a[n-2],port:a[n-1],u:a[0],p:a.slice(1,n-2).join(':'),fm:'d'};return null}
+function addSlots(t){const m=/([-_.])(\{CC\}|\{cc\})/.exec(t);if(!m)return t;const sep=m[1];let add='';
+['state','city','zip'].forEach(k=>{if(!t.includes('{'+k+'}'))add+=sep==='.'?'[;'+k+'.{'+k+'}]':'['+sep+k+sep+'{'+k+'}]'});
+const e=m.index+m[0].length;return t.slice(0,e)+add+t.slice(e)}
+function addFromSample(){if(document.body.classList.contains('locked')||CFG.feat.add===false)return;const r=parseLine($('sample').value);if(!r){$('amsg').textContent='Could not read that line. Use user:pass:host:port, host:port:user:pass or user:pass@host:port.';return}
+const ut0=tk(r.u),pt0=tk(r.p),ut=addSlots(ut0),pt=addSlots(pt0),hu=/[{\[]/.test(ut),hp=/[{\[]/.test(pt);
+const fm=(raw,t0,t,has,ph)=>{if(!has)return{t:ph,a:raw,t0:ph};const s=KW.exec(raw);if(s&&s.index>0)return{t:ph+t.slice(s.index),a:raw.slice(0,s.index),t0:ph+t0.slice(s.index)};return{t:t,a:'',t0:t0}};
+const U=fm(r.u,ut0,ut,hu,'{acct}'),W=fm(r.p,pt0,pt,hp,'{pass}');
+const eu=U.t,ea=U.a,ep=W.t,ew=W.a,hh=r.host.toLowerCase();
+const fu=(u,a)=>u.split('{acct}').join(a),fw=(p,w)=>p.split('{pass}').join(w);
+const nu=[fu(U.t,ea),fu(U.t0,ea)],np=[fw(W.t,ew),fw(W.t0,ew)];
+const dup=SAVED.findIndex(s=>s.host.toLowerCase()===hh&&String(s.port)===r.port&&nu.includes(fu(s.u,s.a||''))&&np.includes(fw(s.p,s.pw||'')));
+if(dup>=0){$('prov').value='s'+dup;loadProv();$('amsg').textContent='Already added: this proxy (same host, port, username and password) is saved as "'+SAVED[dup].n+'". I selected it for you.';return}
+for(const k2 in P){if(/^s\d+$/.test(k2)||k2==='custom')continue;const q=P[k2],m2=MEM[k2];if(m2&&m2.a&&m2.p&&q.host.toLowerCase()===hh&&String(q.port)===r.port&&r.u.includes(m2.a)&&r.p.includes(m2.p)){$('prov').value=k2;loadProv();$('amsg').textContent='Already in the list as the built-in provider "'+q.n+'". I selected it for you.';return}}
+const tm=(r.u+'|'+r.p).match(/[-_](?:sessTime|lifetime|life|time|t)[-_](\d+)/i);
+const lab=r.host.split('.');let nm=$('pname').value.trim()||(/^\d/.test(r.host)?r.host:(lab[lab.length-2]||r.host));nm=nm.charAt(0).toUpperCase()+nm.slice(1);
+let k=nm,c=2;while(Object.values(P).some(v=>v.n===k||v.n===k+' (saved)'))k=nm+' '+c++;
+SAVED.push({n:k,host:r.host,port:r.port,time:tm?tm[1]:'',u:eu,p:ep,a:ea,pw:ew,fmt:r.fm,inc:/dataimpulse/i.test(r.host)?1:0});persist();loadSaved();rebuildProv('s'+(SAVED.length-1));loadProv();
+renderSaved();$('sample').value='';$('pname').value='';setAdd(false);$('gmsg').textContent='Added "'+k+'" and selected it.'+(k!==nm?' A proxy named "'+nm+'" already existed, but with different details.':'');setTimeout(()=>{$('gmsg').textContent=''},8000)}
+function setAdd(o){$('addbox').style.display=o?'block':'none';$('addp').textContent=o?'\u2212 Hide add proxy':'+ Add proxy'}
+$('addp').onclick=()=>{if(CFG.feat.add===false)return;if($('addbox').style.display==='block'){setAdd(false);return}$('prov').value='custom';loadProv();setAdd(true);$('amsg').textContent='';$('sample').value='';$('sample').focus()};
+$('det').onclick=addFromSample;$('sample').addEventListener('paste',()=>setTimeout(addFromSample,60));$('sample').addEventListener('keydown',e=>{if(e.key==='Enter')addFromSample()});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderSaved(){const ks=Object.keys(P).filter(k=>k!=='custom');
+$('slist').innerHTML=ks.length?ks.map(k=>{const v=P[k],ad=/^s\d+$/.test(k);return `<div class="srow"><div><b>${esc(v.n.replace(/ \(saved\)$/,''))}</b><span class="tag">${ad?'Added':'Built-in'}</span><div class="n" style="margin:2px 0 0">${esc(v.host)}:${esc(v.port)}</div></div><div class="r" style="margin:0"><button class="o" data-u="${k}">Use</button><button class="o" data-k="${k}">Remove</button></div></div>`}).join(''):'<div class="n">No proxies in the list.</div>';
+$('srest').style.display=REMOVED.length?'inline-block':'none'}
+function afterChange(sel){loadSaved();if(!sel||!P[sel])sel=Object.keys(P)[0]||'custom';rebuildProv(sel);loadProv();renderSaved()}
+$('slist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.u){$('prov').value=b.dataset.u;loadProv();go('gen');return}
+const k=b.dataset.k;if(!k)return;
+if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Confirm remove';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='Remove'}},4000);return}
+let sel=$('prov').value;
+if(/^s\d+$/.test(k)){const i=+k.slice(1);SAVED.splice(i,1);persist();const m=/^s(\d+)$/.exec(sel);if(m){const j=+m[1];sel=j===i?'':(j>i?'s'+(j-1):sel)}}
+else{REMOVED.push(k);saveRem();if(sel===k)sel=''}
+afterChange(sel)});
+$('srest').onclick=()=>{REMOVED=[];saveRem();afterChange($('prov').value)};
+$('cvb').onclick=async()=>{const t='Shahnawaj Ahmad';try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}$('cvb').textContent='Copied';setTimeout(()=>{$('cvb').textContent='Copy name'},1500)};
+$('sadd').onclick=()=>{if(CFG.feat.add===false)return;go('gen');if($('addbox').style.display!=='block')$('addp').click()};
+loadSaved();rebuildProv();const SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',MOON='<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>';
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.thb').forEach(b=>b.innerHTML=t==='dark'?SUN:MOON)}
+(function(){let t=null;try{t=localStorage.getItem('pg_theme')}catch(e){}if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';applyTheme(t)})();
+document.querySelectorAll('.thb').forEach(b=>b.onclick=()=>{const t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';applyTheme(t);try{localStorage.setItem('pg_theme',t)}catch(e){}});
+
+function fmtDur(m){return m%60===0?(m/60)+(m===60?' hour':' hours'):m+' minutes'}
+function setPresence(){} // Login identity is recorded by the server; profile remains browser-local.
+function applyFeat(){const f=CFG.feat||{};
+ $('addp').style.display=f.add!==false?'':'none';$('sadd').style.display=f.add!==false?'':'none';
+ if(f.add===false)setAdd(false);
+ document.querySelector('.nv[data-v=saved]').style.display=f.saved!==false?'':'none';
+ $('dl').style.display=f.dl!==false?'':'none';
+ if(f.pedit===false){if($('psv').style.display==='flex')edit(false);$('pe').style.display='none'}else if($('psv').style.display!=='flex')$('pe').style.display='inline-block';
+ $('bn').textContent=CFG.note||'';$('bn').style.display=CFG.note?'block':'none';$('hlock').textContent=fmtDur(CFG.lockMin);
+ if(f.saved===false&&$('v-saved').style.display==='block')go('gen')
+}
+async function checkTeam(){if(document.body.classList.contains('locked'))return false;const epoch=SESSION_EPOCH;
+ try{const r=await teamAPI('/api/team/session');if(epoch!==SESSION_EPOCH||document.body.classList.contains('locked'))return false;CFG=r.config;EXP=r.expires;applyFeat();tick();return !document.body.classList.contains('locked')}
+ catch(e){if(epoch===SESSION_EPOCH&&!document.body.classList.contains('locked')){lockNow(false);$('vm').textContent=e.status?e.message:'Connection lost. Sign in again when the server is available.'}return false}
+}
+async function refreshConnection(){if(!configuredConnection()){$('connection-state').textContent='Setup required: add the Supabase URL and public key.';return}
+ if(location.protocol==='file:'){$('connection-state').textContent='Open this page on GitHub Pages (HTTPS).';return}
+ try{const r=await teamAPI('/api/status');$('connection-state').textContent=!r.configured?'Waiting for owner to initialize access code.':r.maintenance?'Generator is under maintenance.':'Connected to DashPilot';if(document.body.classList.contains('locked')&&!LOGIN_BUSY)$('vu').disabled=!!r.maintenance||!r.configured}
+ catch{$('connection-state').textContent='Database unavailable. Check the Supabase setup.'}}
+setInterval(()=>{if(document.body.classList.contains('locked'))refreshConnection();else checkTeam()},10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(document.body.classList.contains('locked'))refreshConnection();else checkTeam()}});
+$('tl').src=$('sbl').src=$('ll').src=document.querySelector('footer img').src;
+let PR={};
+function loadPR(){PR={};if(!WHOKEY)return;try{PR=JSON.parse(localStorage.getItem('pg_prof:'+WHOKEY)||'{}')}catch(e){PR={}}}
+function savePR(){if(!WHOKEY)return;try{localStorage.setItem('pg_prof:'+WHOKEY,JSON.stringify(PR))}catch(e){}}
+function paint(){NM=PR.n||'';EID=PR.i||'';$('un').textContent=NM;$('ui').textContent=EID||'-';$('ue').textContent=PR.e||'-';setPresence();$('ur').textContent=PR.r||'Team member';$('sbn').textContent=NM+(PR.s?' \u00b7 '+PR.s:'');$('pt3').textContent=NM?'Welcome back '+NM:''}
+function setUser(n,i,s){loadPR();PR.n=n;PR.i=i;if(s)PR.s=s;if(!PR.since)PR.since=Date.now();savePR();paint()}
+const fd=t=>t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'-';
+function pmsg(t,ok){$('pm').textContent=t;$('pm').style.color=ok?'#15803d':''}
+function edit(on){if(CFG.feat.pedit===false)on=false;['pfn','pfi','pfe','pfp','pfs','pfr'].forEach(i=>$(i).disabled=!on);$('psv').style.display=on?'flex':'none';$('pe').style.display=on||CFG.feat.pedit===false?'none':'inline-block'}
+function fillProf(){loadPR();$('pn').textContent=PR.n||'';$('pfn').value=PR.n||'';$('pfi').value=PR.i||'';$('pfe').value=PR.e||'';$('pfp').value=PR.p||'';$('pfs').value=PR.s||'Day Shift';$('pfr').value=PR.r||'Team member';$('ps').textContent=PR.r||'Team member';$('pft').textContent=T0?new Date(T0).toLocaleString():'-';edit(false);pmsg('')}
+function go(v){if(!['gen','saved','prof','help'].includes(v)||(v==='saved'&&CFG.feat.saved===false))v='gen';['gen','saved','prof','help'].forEach(k=>$('v-'+k).style.display=k===v?'block':'none');document.querySelectorAll('.nv[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('pt2').textContent={gen:'Proxy Generator',saved:'Saved Proxies',prof:'My Profile',help:'Help'}[v];if(v==='saved')renderSaved();if(v==='prof')fillProf();window.scrollTo(0,0)}
+document.querySelectorAll('.nv[data-v]').forEach(b=>b.onclick=()=>{go(b.dataset.v);$('sb').classList.remove('open');syncSb()});
+function syncSb(){const m=window.innerWidth<=820;document.body.classList.toggle('sbopen',m?$('sb').classList.contains('open'):!$('app').classList.contains('hide'))}
+function sbTog(){if(window.innerWidth<=820)$('sb').classList.toggle('open');else $('app').classList.toggle('hide');syncSb()}
+window.addEventListener('resize',syncSb);
+$('mb').onclick=sbTog;$('lo').onclick=()=>lockNow();
+$('pe').onclick=()=>{if(CFG.feat.pedit===false)return;edit(true);$('pfn').focus()};
+$('pcan').onclick=fillProf;
+$('psave').onclick=()=>{if(CFG.feat.pedit===false)return;const n=$('pfn').value.trim(),e=$('pfe').value.trim();if(!n){pmsg('Name cannot be empty.');return}if(e&&!/^\S+@\S+\.\S+$/.test(e)){pmsg('Please enter a valid email address.');return}
+PR.n=n;PR.i=$('pfi').value.trim();PR.e=e;PR.p=$('pfp').value.trim();PR.s=$('pfs').value;PR.r=$('pfr').value.trim()||'Team member';PR.upd=Date.now();savePR();paint();fillProf();pmsg('Profile updated.',true)};
+
+loadProv();loadStates();syncSb();refreshConnection();
+</script>
+</main></body></html>
