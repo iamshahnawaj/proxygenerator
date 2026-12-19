@@ -187,6 +187,21 @@ th{background:#f6f8fb;font-weight:650}
 :root[data-admin-theme="dark"] .login-card .brand small{color:var(--muted)}
 :root[data-admin-theme="dark"] .refresh-meta[data-state="success"]{color:var(--teal)}
 
+/* User Directory bulk actions. */
+.directory-selection-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0 12px}
+.directory-selection-bar .button-row{margin:0}
+.directory-selection-bar .subtle{margin:0!important}
+.directory-check-cell{width:68px;text-align:center!important;padding:10px 8px}
+.directory-check{width:18px;height:18px;margin:0;accent-color:var(--blue);cursor:pointer;vertical-align:middle}
+.directory-check:disabled{opacity:.45;cursor:not-allowed}
+.directory-select-label{display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;font-size:10px;white-space:nowrap;cursor:pointer}
+.directory-check:focus-visible{outline:3px solid #83b3ff;outline-offset:3px}
+#user-table tr.selected{background:#eef4ff}
+:root[data-admin-theme="dark"] #user-table tr.selected{background:#1c3557}
+#user-table .user-actions{min-width:130px}
+#user-table .user-actions button{padding:8px 10px}
+.directory-delete-help{font-size:12px!important;margin-top:10px!important}
+@media(max-width:760px){.directory-selection-bar{align-items:flex-start}.directory-selection-bar .button-row{margin-left:auto}.directory-selection-bar button{padding:9px 12px}.directory-check{width:20px;height:20px}}
 </style>
 </head>
 <body>
@@ -261,7 +276,7 @@ th{background:#f6f8fb;font-weight:650}
     </section>
     <section class="page" id="page-sessions" hidden>
       <div class="directory-stats">
-        <div class="metric"><div class="metric-head">Total users</div><div class="metric-value" id="session-total-count">—</div><small>Unique recorded employee IDs · all shifts</small></div>
+        <div class="metric"><div class="metric-head">Total users</div><div class="metric-value" id="session-total-count">—</div><small>Directory and current session IDs · all shifts</small></div>
         <div class="metric"><div class="metric-head">Live users</div><div class="metric-value" id="session-live-count">—</div><small>Unique IDs active in the last 30 seconds</small></div>
       </div>
       <article class="card"><div class="card-heading"><div><h2>Team sessions</h2><p>Users report their name, employee ID and working shift at sign-in.</p></div><button class="danger" id="revoke-all">Sign out all users</button></div>
@@ -287,7 +302,13 @@ th{background:#f6f8fb;font-weight:650}
       <article class="card">
         <div class="card-heading"><div><h2>User directory</h2><p>See previously signed-in IDs and manage access without changing the team access code.</p></div></div>
         <div class="filters directory-filter"><div><label for="user-search">Search users</label><input id="user-search" type="search" placeholder="Name or employee ID"></div><div><label for="user-filter">Access status</label><select id="user-filter"><option value="">All IDs</option><option value="blocked">Blocked</option><option value="allowed">Not blocked</option></select></div></div>
-        <div class="table-wrap"><table><thead><tr><th>Name</th><th>Employee ID</th><th>Last login</th><th>Access status</th><th>Blocked on</th><th>Action</th></tr></thead><tbody id="user-table"></tbody></table></div><p class="subtle" id="user-summary" role="status"></p>
+        <div class="directory-selection-bar">
+          <span class="subtle" id="selection-summary" aria-live="polite">0 selected</span>
+          <div class="button-row"><button type="button" id="clear-user-selection" class="outline" disabled>Clear selection</button><button type="button" id="delete-selected-users" class="danger" disabled>Delete selected</button></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th class="directory-check-cell"><label class="directory-select-label"><input id="select-all-users" class="directory-check" type="checkbox" aria-label="Select all visible unblocked users" title="Select all visible unblocked users" disabled>All shown</label></th><th>Name</th><th>Employee ID</th><th>Last login</th><th>Access status</th><th>Blocked on</th><th>Action</th></tr></thead><tbody id="user-table"></tbody></table></div><p class="subtle" id="user-summary" role="status"></p>
+        <p class="directory-delete-help">Deleting removes directory records only. Users are not blocked or signed out and will reappear after their next sign-in. Blocked IDs are protected from deletion.</p>
+        <p class="message" id="delete-users-message" role="status" aria-live="polite"></p>
       </article>
     </section>
     <section class="page" id="page-settings" hidden>
@@ -333,6 +354,9 @@ th{background:#f6f8fb;font-weight:650}
 'use strict';
 const $=id=>document.getElementById(id);
 let config=null,sessions=[],directory=[],directoryAvailable=false,authenticated=false,loading=false,busy=false,poll=null,revision=0;
+const selectedUserIds=new Set();
+let visibleUserIds=[],userSelectionInputs=new Map(),deletingUsers=false;
+const MAX_DELETE_USERS=1000;
 let manualRefreshPending=false,refreshFeedbackTimer=null,slowRefreshTimer=null,lastSyncAt=null,refreshFeedbackState='idle';
 const dirty={timer:false,maint:false,features:false,note:false};
 const PANEL_DEFAULTS={"version": 1, "gen": true, "prof": true, "help": true, "generate": true, "copy": true, "advanced": true, "genLabel": "Proxy Generator", "savedLabel": "Saved Proxies", "profLabel": "My Profile", "helpLabel": "Help", "generateLabel": "Generate", "copyLabel": "Copy", "downloadLabel": "Download .txt", "addLabel": "+ Add proxy", "editLabel": "Edit Profile", "helpTitle": "How to use", "contactTitle": "Need help?", "genDesc": "", "savedDesc": "Every proxy in your provider list is shown here. Proxies you add are saved under your name on this device, so they will be here the next time you sign in with the same name. Remove any you no longer need.", "profDesc": "Your profile details are kept in this browser only. They are not sent anywhere.", "helpDesc": "", "contactDesc": "Having a problem with the tool? Contact us on Viber or Instagram."};
@@ -377,7 +401,7 @@ function client(){
 }
 async function rpc(name,args={}){
  const {data,error}=await client().rpc(name,args);
- if(error){const status=error.code==='42501'?403:error.code==='PGRST301'?401:400;throw Object.assign(Error(status===403?'Owner access required. Check that the account UUID matches the SQL setup.':error.message||'Database request failed.'),{status})}
+ if(error){if(name==='dp_admin_delete_users'&&error.code==='PGRST202')throw Object.assign(Error('Install the DashPilot Delete Users SQL update in Supabase, then refresh and retry.'),{status:400});const status=error.code==='42501'?403:error.code==='PGRST301'?401:400;throw Object.assign(Error(status===403?'Owner access required. Check that the account UUID matches the SQL setup.':error.message||'Database request failed.'),{status})}
  if(data&&data.error)throw Object.assign(Error(data.error),{status:data.status||400});return data
 }
 async function api(url,body){
@@ -390,6 +414,7 @@ async function api(url,body){
  case '/api/admin/config':return rpc('dp_admin_config',{p_patch:body});
  case '/api/admin/revoke':return rpc('dp_admin_revoke',{p_all:body.all===true,p_id:body.id||null});
  case '/api/admin/user-block':return rpc('dp_admin_set_user_block',{p_employee_id:body.employeeId,p_blocked:body.blocked});
+ case '/api/admin/user-delete':return rpc('dp_admin_delete_users',{p_employee_ids:body.employeeIds});
  case '/api/admin/initialize':{const data=await rpc('dp_admin_vault');try{await decryptVault(data.vault,body.code)}catch{throw Object.assign(Error('The existing access code does not decrypt the original vault.'),{status:400})}
   return rpc('dp_admin_initialize',{p_code:body.code})}
  case '/api/admin/access-code':{
@@ -445,26 +470,66 @@ function renderSessions(){
  if(!list.length){const row=document.createElement('tr'),cell=td(row,sessions.length?'No matching sessions.':'No active sessions.');cell.className='empty';cell.colSpan=6;tbody.append(row)}
  $('session-summary').textContent='Showing '+list.length+' of '+sessions.length+' valid sessions. Idle sessions expire automatically.';
 }
+function updateUserSelection(){
+ const all=$('select-all-users'),count=selectedUserIds.size;
+ const visibleSelected=visibleUserIds.filter(id=>selectedUserIds.has(id)).length;
+ const hiddenSelected=count-visibleSelected;
+ all.checked=visibleUserIds.length>0&&visibleSelected===visibleUserIds.length;
+ all.indeterminate=visibleSelected>0&&!all.checked;
+ all.disabled=deletingUsers||!directoryAvailable||!visibleUserIds.length;
+ $('selection-summary').textContent=count+' selected'+(hiddenSelected?' ('+hiddenSelected+' outside this filter)':'');
+ $('clear-user-selection').disabled=deletingUsers||count===0;
+ const button=$('delete-selected-users');
+ button.disabled=deletingUsers||!directoryAvailable||count===0||count>MAX_DELETE_USERS;
+ button.textContent=deletingUsers?'Deleting…':count?'Delete selected ('+count+')':'Delete selected';
+ button.setAttribute('aria-busy',String(deletingUsers));
+ for(const [id,entry] of userSelectionInputs){
+  entry.input.checked=selectedUserIds.has(id);
+  entry.input.disabled=deletingUsers||entry.blocked;
+  entry.row.classList.toggle('selected',entry.input.checked);
+  entry.remove.disabled=deletingUsers||entry.blocked;
+ }
+ if(count>MAX_DELETE_USERS)msg('delete-users-message','Select at most '+MAX_DELETE_USERS+' users per deletion.',true);
+}
 function renderUsers(){
  const q=$('user-search').value.trim().toLowerCase(),filter=$('user-filter').value,tbody=$('user-table');tbody.replaceChildren();
  $('directory-setup').hidden=directoryAvailable;$('block-submit').disabled=!directoryAvailable;
  $('known-count').textContent=directoryAvailable?directory.length:'—';$('blocked-count').textContent=directoryAvailable?directory.filter(u=>u.blocked).length:'—';
+ const eligible=new Set(directory.filter(u=>!u.blocked).map(u=>u.employeeId));
+ for(const id of selectedUserIds)if(!eligible.has(id))selectedUserIds.delete(id);
  const list=directory.filter(u=>(!q||((u.name||'')+' '+u.employeeId).toLowerCase().includes(q))&&(!filter||(filter==='blocked')===u.blocked));
+ visibleUserIds=list.filter(u=>!u.blocked).map(u=>u.employeeId);userSelectionInputs=new Map();
  const cell=(tr,value)=>{const td=document.createElement('td');td.textContent=value;tr.append(td);return td};
  for(const u of list){
-  const row=document.createElement('tr');cell(row,u.name||'Not yet signed in');cell(row,u.employeeId);cell(row,u.lastLogin==null?'—':fmt(u.lastLogin));
+  const row=document.createElement('tr'),checkCell=cell(row,''),check=document.createElement('input');
+  checkCell.className='directory-check-cell';check.type='checkbox';check.className='directory-check';
+  check.setAttribute('aria-label','Select '+u.employeeId);
+  if(u.blocked)check.title='Blocked IDs are protected. Unblock separately before deleting.';
+  check.addEventListener('change',()=>{
+   if(deletingUsers||u.blocked)return;
+   if(check.checked)selectedUserIds.add(u.employeeId);else selectedUserIds.delete(u.employeeId);
+   msg('delete-users-message','');updateUserSelection();
+  });
+  checkCell.append(check);cell(row,u.name||'Not yet signed in');cell(row,u.employeeId);cell(row,u.lastLogin==null?'—':fmt(u.lastLogin));
   const state=cell(row,''),pill=document.createElement('span');badge(pill,u.blocked?'Blocked':'Not blocked',u.blocked?'warn':'');state.append(pill);
-  cell(row,u.blockedAt==null?'—':fmt(u.blockedAt));const actions=cell(row,''),button=document.createElement('button');
-  button.className=u.blocked?'outline':'danger';button.textContent=u.blocked?'Unblock':'Block user';button.addEventListener('click',()=>setUserBlock(u.employeeId,!u.blocked));actions.append(button);tbody.append(row);
+  cell(row,u.blockedAt==null?'—':fmt(u.blockedAt));const actions=cell(row,''),group=document.createElement('div'),button=document.createElement('button'),remove=document.createElement('button');
+  group.className='user-actions';button.type='button';button.className=u.blocked?'outline':'danger';button.textContent=u.blocked?'Unblock':'Block user';button.addEventListener('click',()=>setUserBlock(u.employeeId,!u.blocked));
+  remove.type='button';remove.className='outline';remove.textContent='Delete';remove.setAttribute('aria-label','Delete directory record for '+u.employeeId);
+  if(u.blocked)remove.title='Blocked IDs are protected. Unblock separately before deleting.';
+  remove.addEventListener('click',()=>deleteDirectoryUsers([u.employeeId]));
+  group.append(button,remove);actions.append(group);tbody.append(row);
+  userSelectionInputs.set(u.employeeId,{input:check,row,blocked:u.blocked,remove});
  }
- if(!list.length){const row=document.createElement('tr'),td=cell(row,directoryAvailable?(directory.length?'No matching users.':'No employee IDs recorded yet.'):'Database update required.');td.className='empty';td.colSpan=6;tbody.append(row)}
+ if(!list.length){const row=document.createElement('tr'),td=cell(row,directoryAvailable?(directory.length?'No matching users.':'No employee IDs recorded yet.'):'Database update required.');td.className='empty';td.colSpan=7;tbody.append(row)}
  $('user-summary').textContent=directoryAvailable?'Showing '+list.length+' of '+directory.length+' known IDs. Blocks remain active until you unblock them.':'Run the update SQL to enable this directory.';
+ updateUserSelection();
 }
 function render(data){config=data.config;sessions=data.sessions;directoryAvailable=Array.isArray(data.users);directory=directoryAvailable?data.users:[];const f=config.feat;
  $('setup-notice').hidden=!!config.configured;$('initialize-card').hidden=!!config.configured;$('rotate-card').hidden=!config.configured;
  const accessSupported=typeof config.enabled==='boolean',accessDisabled=config.enabled===false;
  const liveIds=new Set(sessions.filter(x=>x.online&&String(x.employeeId||'').trim()).map(x=>String(x.employeeId).trim().toLowerCase()));
- $('session-total-count').textContent=directoryAvailable?directory.length:'—';$('session-live-count').textContent=liveIds.size;
+ const totalIds=new Set([...directory,...sessions].map(x=>String(x.employeeId||'').trim().toLowerCase()).filter(Boolean));
+ $('session-total-count').textContent=directoryAvailable?totalIds.size:'—';$('session-live-count').textContent=liveIds.size;
  $('m-live').textContent=sessions.filter(x=>x.online).length;
  $('m-status').textContent=!config.configured?'Not set up':config.maint?'Maintenance':accessDisabled?'Disabled':'Available';
  $('m-status').classList.toggle('access-off',accessDisabled);
@@ -479,7 +544,7 @@ function render(data){config=data.config;sessions=data.sessions;directoryAvailab
  if(!dirty.note)$('note').value=config.note;renderNote();renderSessions();renderUsers();status(true);recordSync()
 }
 function open(data){authenticated=true;showAuthPanel('sign-in-panel');$('login').hidden=true;$('app').hidden=false;render(data);if(!poll)poll=setInterval(()=>refresh(),10000)}
-function close(message='',isError=!!message){revision++;authenticated=false;manualRefreshPending=false;lastSyncAt=null;setRefreshFeedback('idle');recoveryReady=false;showAuthPanel('sign-in-panel');$('app').hidden=true;$('login').hidden=false;$('admin-password').value='';msg('login-message',message,isError);if(poll){clearInterval(poll);poll=null}for(const k of Object.keys(dirty))dirty[k]=false;config=null;sessions=[];directory=[];directoryAvailable=false;$('block-id').value='';msg('block-msg','');['current-code','new-code','confirm-code','initialize-code','reset-password','reset-confirm','change-current','change-new','change-confirm'].forEach(id=>$(id).value='');msg('change-message','')}
+function close(message='',isError=!!message){revision++;authenticated=false;manualRefreshPending=false;lastSyncAt=null;setRefreshFeedback('idle');recoveryReady=false;showAuthPanel('sign-in-panel');$('app').hidden=true;$('login').hidden=false;$('admin-password').value='';msg('login-message',message,isError);if(poll){clearInterval(poll);poll=null}for(const k of Object.keys(dirty))dirty[k]=false;config=null;sessions=[];directory=[];directoryAvailable=false;selectedUserIds.clear();visibleUserIds=[];userSelectionInputs.clear();deletingUsers=false;updateUserSelection();msg('delete-users-message','');$('block-id').value='';msg('block-msg','');['current-code','new-code','confirm-code','initialize-code','reset-password','reset-confirm','change-current','change-new','change-confirm'].forEach(id=>$(id).value='');msg('change-message','')}
 function lastSyncText(){return lastSyncAt?'Last synced '+lastSyncAt.toLocaleTimeString():'Waiting for first sync'}
 function recordSync(){
  lastSyncAt=new Date();
@@ -535,6 +600,33 @@ $('logout').addEventListener('click',async()=>{if(busy||authBusy)return;try{awai
 $('refresh').addEventListener('click',()=>refresh(true));
 $('search').addEventListener('input',renderSessions);$('shift-filter').addEventListener('change',renderSessions);
 $('user-search').addEventListener('input',renderUsers);$('user-filter').addEventListener('change',renderUsers);
+$('select-all-users').addEventListener('change',()=>{
+ if(deletingUsers)return;
+ if($('select-all-users').checked)for(const id of visibleUserIds)selectedUserIds.add(id);
+ else for(const id of visibleUserIds)selectedUserIds.delete(id);
+ msg('delete-users-message','');updateUserSelection();
+});
+$('clear-user-selection').addEventListener('click',()=>{if(!deletingUsers){selectedUserIds.clear();msg('delete-users-message','');updateUserSelection()}});
+$('delete-selected-users').addEventListener('click',()=>deleteDirectoryUsers([...selectedUserIds]));
+async function deleteDirectoryUsers(employeeIds){
+ if(!authenticated||!directoryAvailable||busy||deletingUsers)return false;
+ const ids=[...new Set(employeeIds)];
+ if(!ids.length||ids.length>MAX_DELETE_USERS){msg('delete-users-message','Select 1–'+MAX_DELETE_USERS+' users to delete.',true);return false}
+ const eligible=new Set(directory.filter(u=>!u.blocked).map(u=>u.employeeId));
+ if(ids.some(id=>!eligible.has(id))){msg('delete-users-message','A selected ID is unavailable or blocked. Refresh and try again.',true);renderUsers();return false}
+ const examples=ids.slice(0,12).join(', ')+(ids.length>12?' (and '+(ids.length-12)+' more)':'');
+ if(!confirm('Permanently remove '+ids.length+' user record'+(ids.length===1?'':'s')+' from the directory?\n\nEmployee IDs: '+examples+'\n\nThis will not block users or sign them out. Their records will be recreated on the next successful sign-in. This cannot be undone.'))return false;
+ deletingUsers=true;updateUserSelection();msg('delete-users-message','Deleting selected directory records…');
+ try{
+  const ok=await action('/api/admin/user-delete',{employeeIds:ids},'delete-users-message',null,data=>{
+   if(!Number.isInteger(data.deletedCount))return 'Directory updated. Refresh to verify the current records.';
+   const n=data.deletedCount;
+   return n+' user record'+(n===1?'':'s')+' deleted. Access and active sessions were not changed.';
+  });
+  if(ok)for(const id of ids)selectedUserIds.delete(id);
+  return ok;
+ }finally{deletingUsers=false;updateUserSelection()}
+}
 async function setUserBlock(employeeId,blocked,feedback=null){
  if(!authenticated||busy||!directoryAvailable)return false;
  const id=employeeId.trim();
@@ -544,7 +636,7 @@ async function setUserBlock(employeeId,blocked,feedback=null){
  return ok;
 }
 $('block-form').addEventListener('submit',async e=>{e.preventDefault();if(await setUserBlock($('block-id').value,true,'block-msg'))$('block-id').value=''});
-async function action(url,body,feedback,key,success){if(busy)return false;busy=true;revision++;if(feedback)msg(feedback,'Saving…');try{const data=await api(url,body);if(key)dirty[key]=false;render(data);if(feedback)msg(feedback,success);else toast(success);return true}catch(e){if(e.status===401||e.status===403)close('Your admin session ended. Sign in again.');else{const message=e.status?e.message:'Connection failed. No change confirmed.';if(feedback)msg(feedback,message,true);else toast(message,true)}return false}finally{busy=false;resumeQueuedRefresh()}}
+async function action(url,body,feedback,key,success){if(busy)return false;busy=true;revision++;if(feedback)msg(feedback,'Saving…');try{const data=await api(url,body);if(key)dirty[key]=false;render(data);const resultMessage=typeof success==='function'?success(data):success;if(feedback)msg(feedback,resultMessage);else toast(resultMessage);return true}catch(e){if(e.status===401||e.status===403)close('Your admin session ended. Sign in again.');else{const message=e.status?e.message:'Connection failed. No change confirmed.';if(feedback)msg(feedback,message,true);else toast(message,true)}return false}finally{busy=false;resumeQueuedRefresh()}}
 async function revoke(s){if(confirm('Sign out '+s.name+' from the generator?'))await action('/api/admin/revoke',{id:s.id},null,null,'Session revoked. The connected generator will lock on its next sync.')}
 $('revoke-all').addEventListener('click',()=>{if(confirm('Sign out all generator users?'))action('/api/admin/revoke',{all:true},null,null,'All generator sessions revoked.')});
 $('lock-min').addEventListener('input',()=>dirty.timer=true);document.querySelectorAll('[data-min]').forEach(b=>b.addEventListener('click',()=>{$('lock-min').value=b.dataset.min;dirty.timer=true}));
